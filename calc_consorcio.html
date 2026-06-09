@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Consórcio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F6F3;--surface:#fff;--border:#E5E4E0;--border-strong:#D1D0CB;
+  --text1:#1A1A1A;--text2:#6B7280;--text3:#9CA3AF;
+  --pos:#16A34A;--neg:#DC2626;--warn:#D97706;--info:#2563EB;
+  --r:10px;--rs:6px
+}
+html{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text1);font-size:14px;line-height:1.6}
+body{min-height:100vh;padding:48px 24px 100px}
+.page{max-width:780px;margin:0 auto}
+
+/* Header */
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:28px}
+.hdr-left .logo{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.hdr-left h1{font-size:22px;font-weight:300;letter-spacing:-.02em}
+.hdr-left h1 strong{font-weight:600}
+.new-btn{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;font-family:inherit;padding:6px 14px;border-radius:50px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text2);cursor:pointer;white-space:nowrap;margin-top:6px}
+.new-btn:hover{background:#FEE2E2;border-color:var(--neg);color:var(--neg)}
+.new-btn svg{width:12px;height:12px;stroke:currentColor;flex-shrink:0}
+
+/* Meta chips */
+.meta-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;padding:5px 10px;border-radius:50px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text2)}
+.chip.on{background:#EFF6FF;border-color:#BFDBFE;color:var(--info)}
+.chip svg{width:12px;height:12px;stroke:currentColor;flex-shrink:0}
+
+/* Guide */
+.guide-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:32px}
+.gs{background:var(--surface);padding:18px 20px;position:relative}
+.gs.active{background:#FAFAF9}
+.gs.done{background:#F0FDF4}
+.gs-top{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.gs-dot{width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--text3);flex-shrink:0}
+.gs.active .gs-dot{background:#EFF6FF;border-color:var(--info);color:var(--info)}
+.gs.done .gs-dot{background:#DCFCE7;border-color:var(--pos);color:var(--pos);font-size:11px}
+.gs-lbl{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.gs.active .gs-lbl{color:var(--info)}
+.gs.done .gs-lbl{color:var(--pos)}
+.gs-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.gs-sub{font-size:11px;color:var(--text2);line-height:1.5}
+.gs-arrow{position:absolute;right:-1px;top:50%;transform:translateY(-50%);border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:8px solid var(--border);z-index:1}
+
+/* Step divider */
+.sdiv{display:flex;align-items:center;gap:10px;margin:28px 0 18px}
+.sdiv span{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.sdiv .line{flex:1;height:1px;background:var(--border)}
+
+/* Upload */
+.upload-zone{border:1.5px dashed var(--border-strong);border-radius:var(--r);padding:22px 20px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color .2s,background .2s;margin-bottom:8px;background:var(--surface)}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--info);background:#EFF6FF}
+.upload-zone.loaded{border-color:var(--pos);background:#F0FDF4;border-style:solid}
+.uico{width:36px;height:36px;border-radius:var(--rs);background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.uico svg{width:18px;height:18px;stroke:var(--text2)}
+.utxt{flex:1}
+.utitle{font-size:13px;font-weight:500;margin-bottom:2px}
+.usub{font-size:12px;color:var(--text2)}
+.ustat{font-size:12px;font-weight:500;color:var(--pos);display:none}
+.upload-zone.loaded .ustat{display:block}
+.upload-zone.loaded .usub{display:none}
+.upload-btn{font-size:12px;font-weight:500;padding:7px 14px;border-radius:var(--rs);border:1px solid var(--border-strong);background:var(--surface);color:var(--text1);cursor:pointer;white-space:nowrap}
+.upload-btn:hover{background:var(--bg)}
+input[type="file"]{display:none}
+.parsing{display:none;align-items:center;gap:10px;font-size:12px;color:var(--info);padding:6px 0 10px}
+.parsing.on{display:flex}
+.spinner{width:13px;height:13px;border:2px solid #BFDBFE;border-top-color:var(--info);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Sections */
+.section{margin-bottom:22px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;cursor:pointer;user-select:none}
+.sec-title{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)}
+.sec-tog{font-size:11px;color:var(--text3);transition:transform .2s}
+.sec-tog.open{transform:rotate(180deg)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mb12{margin-bottom:12px}
+
+/* Fields */
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:500;color:var(--text2)}
+.field input,.field select{font-size:14px;font-family:inherit;padding:9px 11px;border-radius:var(--rs);border:1px solid var(--border);background:var(--surface);color:var(--text1);width:100%;transition:border-color .15s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--info)}
+.field input.af{border-color:var(--pos);background:#F0FDF4}
+.field input[readonly]{background:var(--bg);color:var(--text2);cursor:default}
+.field .hint{font-size:11px;color:var(--text3)}
+
+/* Info note */
+.note{font-size:11px;color:var(--text2);background:#EFF6FF;border-left:2px solid var(--info);border-radius:0 var(--rs) var(--rs) 0;padding:8px 12px;margin-bottom:18px;line-height:1.5}
+.note.warn{background:#FEF9C3;border-color:var(--warn)}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:26px}
+.kpi{background:var(--surface);padding:20px 16px 16px;position:relative}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--border);transition:background .3s}
+.kpi.pos::after{background:var(--pos)}
+.kpi.neg::after{background:var(--neg)}
+.kpi.warn::after{background:var(--warn)}
+.kpi.info::after{background:var(--info)}
+.kpi-lbl{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:7px}
+.kpi-val{font-size:24px;font-weight:300;letter-spacing:-.03em;line-height:1;margin-bottom:5px}
+.kpi-val.cp{color:var(--pos)}
+.kpi-val.cn{color:var(--neg)}
+.kpi-val.cw{color:var(--warn)}
+.kpi-sub{font-size:11px;color:var(--text3)}
+
+/* Calc grid */
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:26px}
+.ci{background:var(--surface);padding:13px 15px}
+.ci-lbl{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.ci-val{font-size:14px;font-weight:500}
+.ci-fml{font-size:10px;color:var(--text3);margin-top:3px;font-family:monospace}
+
+/* CDI */
+.cdi-wrap{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;margin-bottom:26px}
+.cdi-hdr{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.cdi-hdr-title{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)}
+.cdi-inp-row{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text2)}
+.cdi-inp-row input{width:72px;font-size:13px;font-family:inherit;padding:5px 8px;border-radius:var(--rs);border:1px solid var(--border);background:var(--bg);color:var(--text1)}
+.cdi-inp-row input:focus{outline:none;border-color:var(--info)}
+.cdi-rows{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border)}
+.cdi-item{background:var(--surface);padding:13px 15px}
+.cr-lbl{font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.cr-val{font-size:14px;font-weight:500;margin-bottom:4px}
+.cr-dif{font-size:11px;font-weight:500}
+.cr-dif.beat{color:var(--pos)}
+.cr-dif.lose{color:var(--neg)}
+.bar-sec{padding:13px 18px}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.bar-row:last-child{margin-bottom:0}
+.bar-name{font-size:11px;color:var(--text2);width:130px;flex-shrink:0}
+.bar-track{flex:1;height:4px;background:var(--bg);border-radius:2px;overflow:hidden}
+.bar-fill{height:100%;border-radius:2px;transition:width .4s}
+.bar-pct{font-size:11px;font-weight:500;width:48px;text-align:right;flex-shrink:0}
+
+/* Ops table */
+.ops-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ops-title{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)}
+.ops-legend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3)}
+.ops-legend-dot{width:8px;height:8px;border-radius:2px;background:#DCFCE7;border:1px solid #86EFAC}
+.ops-table-wrap{border-radius:var(--r);border:1px solid var(--border);overflow:hidden;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead tr{background:var(--bg)}
+th{padding:8px 10px;text-align:left;font-weight:500;font-size:10px;color:var(--text2);letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border)}
+td{padding:8px 10px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr.hl td{background:#F0FDF4}
+.empty-row td{text-align:center;color:var(--text3);padding:22px}
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:500}
+.badge.good{background:#DCFCE7;color:#15803D}
+.badge.warn{background:#FEF3C7;color:#B45309}
+.badge.bad{background:#FEE2E2;color:#B91C1C}
+.add-btn{width:100%;padding:9px;border-radius:var(--rs);border:1.5px dashed var(--border-strong);background:transparent;font-size:12px;font-weight:500;font-family:inherit;color:var(--text2);cursor:pointer}
+.add-btn:hover{background:var(--surface);border-color:var(--info);color:var(--info)}
+
+/* Copy FAB */
+.copy-fab{position:fixed;bottom:28px;right:28px;display:flex;align-items:center;gap:8px;background:#1A1A1A;color:#fff;border:none;border-radius:50px;padding:12px 20px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.2);z-index:100;transition:transform .15s,box-shadow .15s}
+.copy-fab:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.copy-fab svg{width:16px;height:16px;flex-shrink:0}
+.copy-fab.copied{background:var(--pos)}
+.copy-panel{position:fixed;bottom:84px;right:28px;width:340px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 8px 32px rgba(0,0,0,.12);z-index:99;display:none;overflow:hidden}
+.copy-panel.open{display:block}
+.cp-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}
+.cp-title{font-size:12px;font-weight:600}
+.cp-close{background:none;border:none;font-size:16px;color:var(--text3);cursor:pointer}
+.cp-area{padding:14px 16px;max-height:320px;overflow-y:auto}
+.cp-area pre{font-size:12px;font-family:inherit;white-space:pre-wrap;line-height:1.6;margin:0}
+.cp-footer{padding:10px 16px;border-top:1px solid var(--border);display:flex;gap:8px}
+.cpbtn{flex:1;padding:8px;border-radius:var(--rs);border:none;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+.cpbtn.p{background:#1A1A1A;color:#fff}
+.cpbtn.p:hover{background:#333}
+.cpbtn.s{background:var(--bg);color:var(--text2);border:1px solid var(--border)}
+.copy-toast{position:fixed;bottom:88px;right:28px;background:#1A1A1A;color:#fff;font-size:12px;font-weight:500;padding:8px 16px;border-radius:50px;opacity:0;transition:opacity .2s;z-index:200;pointer-events:none}
+.copy-toast.show{opacity:1}
+
+@media(max-width:640px){
+  body{padding:24px 16px 80px}
+  .guide-steps,.kpis,.cgrid,.cdi-rows{grid-template-columns:1fr 1fr}
+  .g3,.g4{grid-template-columns:1fr 1fr}
+  .gs-arrow{display:none}
+  .copy-panel{right:16px;left:16px;width:auto;bottom:76px}
+  .copy-fab{bottom:20px;right:16px}
+  table{font-size:11px}
+  th,td{padding:7px 8px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- Header -->
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="logo">Análise de Consórcio</div>
+    <h1>Calculadora de <strong>lance + resgate</strong></h1>
+  </div>
+  <button class="new-btn" onclick="novoCalculo()">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+    Novo cálculo
+  </button>
+</div>
+
+
+
+<!-- Guide -->
+<div class="guide-steps">
+  <div class="gs active" id="step1">
+    <div class="gs-top"><span class="gs-dot" id="dot1">1</span><span class="gs-lbl" id="lbl1">Passo 1</span></div>
+    <div class="gs-title">Envie o extrato</div>
+    <div class="gs-sub">Upload do PDF da administradora. Crédito, saldo e parcela preenchidos automaticamente.</div>
+    <div class="gs-arrow"></div>
+  </div>
+  <div class="gs" id="step2">
+    <div class="gs-top"><span class="gs-dot" id="dot2">2</span><span class="gs-lbl" id="lbl2">Passo 2</span></div>
+    <div class="gs-title">Configure a operação</div>
+    <div class="gs-sub">Defina entrada, prazo, índice de correção e percentuais de lance embutido e livre.</div>
+    <div class="gs-arrow"></div>
+  </div>
+  <div class="gs" id="step3">
+    <div class="gs-top"><span class="gs-dot" id="dot3">3</span><span class="gs-lbl" id="lbl3">Passo 3</span></div>
+    <div class="gs-title">Análise dos resultados</div>
+    <div class="gs-sub">Leia os KPIs, compare com o CDI e copie o resumo para enviar via WhatsApp.</div>
+  </div>
+</div>
+
+<!-- PASSO 1 -->
+<div class="sdiv"><span id="div1_lbl" style="color:var(--info)">Passo 1 — Envie o extrato</span><div class="line"></div></div>
+<div class="upload-zone" id="uploadZone">
+  <div class="uico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg></div>
+  <div class="utxt">
+    <div class="utitle">Arraste ou selecione o extrato PDF</div>
+    <div class="usub">Crédito, saldo, parcela, administradora e tipo preenchidos automaticamente</div>
+    <div class="ustat" id="uploadStatus"></div>
+  </div>
+  <button class="upload-btn" onclick="document.getElementById('pdfInput').click()">Selecionar PDF</button>
+  <input type="file" id="pdfInput" accept=".pdf">
+</div>
+<div class="parsing" id="parsingOverlay"><div class="spinner"></div><span>Lendo extrato...</span></div>
+
+<!-- PASSO 2 -->
+<div class="sdiv"><span id="div2_lbl" style="color:var(--text2)">Passo 2 — Configure a operação</span><div class="line"></div></div>
+
+<div class="section">
+  <div class="sec-head" onclick="toggleSec('sec_inputs')">
+    <span class="sec-title">Dados da operação</span>
+    <span class="sec-tog open" id="tog_sec_inputs">▾</span>
+  </div>
+  <div id="sec_inputs">
+    <div class="g3 mb12">
+      <div class="field">
+        <label>Administradora</label>
+        <input autocomplete="off" type="text" id="f_admin" placeholder="ex: Ademicon, Disal..." oninput="syncMeta()">
+        <span class="hint">preenchido pelo PDF ou manual</span>
+      </div>
+      <div class="field">
+        <label>Tipo de bem</label>
+        <select id="f_tipo" onchange="syncMeta()" style="font-size:14px;font-family:inherit;padding:9px 11px;border-radius:var(--rs);border:1px solid var(--border);background:var(--surface);color:var(--text1);width:100%">
+          <option value="">Selecionar...</option>
+          <option value="Automóvel">Automóvel</option>
+          <option value="Imóvel">Imóvel</option>
+          <option value="Motocicleta">Motocicleta</option>
+          <option value="Caminhão">Caminhão</option>
+          <option value="Trator/Agrícola">Trator / Agrícola</option>
+          <option value="Maquinário Agrícola">Maquinário Agrícola</option>
+          <option value="Veículo Comercial">Veículo Comercial</option>
+          <option value="Serviço">Serviço</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Entrada / Compra (R$)</label>
+        <input autocomplete="off" type="number" id="f_entrada" step="0.01" placeholder="ex: 16.000,00">
+      </div>
+    </div>
+    <div class="g3 mb12">
+      <div class="field">
+        <label>Crédito (R$)</label>
+        <input autocomplete="off" type="number" id="f_credito" step="0.01" placeholder="ex: 323.416,17">
+        <span class="hint">extraído do extrato</span>
+      </div>
+      <div class="field">
+        <label>Saldo devedor (R$)</label>
+        <input autocomplete="off" type="number" id="f_saldo" step="0.01" placeholder="ex: 229.661,00">
+        <span class="hint">total futuro a pagar</span>
+      </div>
+      <div class="field">
+        <label>Parcela atual (R$)</label>
+        <input autocomplete="off" type="number" id="f_parcela" step="0.01" placeholder="ex: 3.703,11">
+      </div>
+    </div>
+    <div class="g3 mb12">
+      <div class="field">
+        <label>Meses até resgate</label>
+        <input autocomplete="off" type="number" id="f_meses" value="7" min="1" max="120">
+      </div>
+      <div class="field">
+        <label>Índice anual (%)</label>
+        <input autocomplete="off" type="number" id="f_indice" value="5" step="0.1">
+        <span class="hint">IPCA, INCC, IGP-M...</span>
+      </div>
+      <div class="field">
+        <label>CDI anual (%)</label>
+        <input autocomplete="off" type="number" id="f_cdi" value="13.25" step="0.25">
+        <span class="hint">Selic atual</span>
+      </div>
+    </div>
+    <div class="g3">
+      <div class="field">
+        <label>Lance total (%)</label>
+        <input autocomplete="off" type="number" id="f_lt" value="30" step="0.5">
+      </div>
+      <div class="field">
+        <label>Lance embutido (%)</label>
+        <input autocomplete="off" type="number" id="f_le" value="10" step="0.5">
+      </div>
+      <div class="field">
+        <label>Lance livre (%)</label>
+        <input autocomplete="off" type="number" id="f_ll" readonly>
+        <span class="hint">calculado automaticamente</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PASSO 3 -->
+<div class="sdiv"><span id="div3_lbl" style="color:var(--text2)">Passo 3 — Análise dos resultados</span><div class="line"></div></div>
+
+<div class="note" id="nota_info" style="display:none"></div>
+
+<!-- KPIs -->
+<div class="kpis">
+  <div class="kpi info" id="kpi_inv"><div class="kpi-lbl">Total investido</div><div class="kpi-val" id="k_inv">—</div><div class="kpi-sub">entrada + lance + parcelas</div></div>
+  <div class="kpi info" id="kpi_res"><div class="kpi-lbl">Valor líquido resgate</div><div class="kpi-val" id="k_res">—</div><div class="kpi-sub">crédito corrigido − saldo</div></div>
+  <div class="kpi" id="kpi_luc"><div class="kpi-lbl">Lucro estimado</div><div class="kpi-val" id="k_luc">—</div><div class="kpi-sub">resgate − total investido</div></div>
+  <div class="kpi" id="kpi_roi"><div class="kpi-lbl">ROI anualizado</div><div class="kpi-val" id="k_roi">—</div><div class="kpi-sub" id="k_roi_sub">—</div></div>
+</div>
+
+<!-- Cálculos intermediários -->
+<div class="section">
+  <div class="sec-head" onclick="toggleSec('sec_calc')">
+    <span class="sec-title">Cálculos intermediários</span>
+    <span class="sec-tog open" id="tog_sec_calc">▾</span>
+  </div>
+  <div id="sec_calc">
+    <div class="cgrid">
+      <div class="ci"><div class="ci-lbl">Lance embutido</div><div class="ci-val" id="c_emb">—</div><div class="ci-fml">crédito × embutido%</div></div>
+      <div class="ci"><div class="ci-lbl">Lance livre</div><div class="ci-val" id="c_liv">—</div><div class="ci-fml">crédito × livre%</div></div>
+      <div class="ci"><div class="ci-lbl">Crédito líquido</div><div class="ci-val" id="c_cliq">—</div><div class="ci-fml">crédito − embutido</div></div>
+      <div class="ci"><div class="ci-lbl">Saldo pós lance</div><div class="ci-val" id="c_spos">—</div><div class="ci-fml">saldo − lance livre</div></div>
+      <div class="ci"><div class="ci-lbl">Índice período</div><div class="ci-val" id="c_idx">—</div><div class="ci-fml">(1+anual)^(m/12)−1</div></div>
+      <div class="ci"><div class="ci-lbl">Crédito corrigido</div><div class="ci-val" id="c_ccor">—</div><div class="ci-fml">crédito × (1+idx)</div></div>
+      <div class="ci"><div class="ci-lbl">Parcelas totais</div><div class="ci-val" id="c_ptot">—</div><div class="ci-fml">parcela × meses</div></div>
+      <div class="ci"><div class="ci-lbl">Saldo a quitar</div><div class="ci-val" id="c_squit">—</div><div class="ci-fml">saldo pós − parcelas</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CDI -->
+<div class="cdi-wrap">
+  <div class="cdi-hdr">
+    <span class="cdi-hdr-title">Custo de oportunidade — renda fixa</span>
+    <div class="cdi-inp-row">
+      <span>CDI anual:</span>
+      <input autocomplete="off" type="number" id="f_cdi2" value="13.25" step="0.25" oninput="g('f_cdi').value=this.value;calc()">
+      <span>%</span>
+    </div>
+  </div>
+  <div class="cdi-rows">
+    <div class="cdi-item"><div class="cr-lbl">100% CDI</div><div class="cr-val" id="cdi_100">—</div><div class="cr-dif" id="cdi_100d">—</div></div>
+    <div class="cdi-item"><div class="cr-lbl">LCI/LCA 90% CDI</div><div class="cr-val" id="cdi_90">—</div><div class="cr-dif" id="cdi_90d">—</div></div>
+    <div class="cdi-item"><div class="cr-lbl">CDB 110% CDI</div><div class="cr-val" id="cdi_110">—</div><div class="cr-dif" id="cdi_110d">—</div></div>
+    <div class="cdi-item"><div class="cr-lbl">Tesouro Selic 97%</div><div class="cr-val" id="cdi_ts">—</div><div class="cr-dif" id="cdi_tsd">—</div></div>
+  </div>
+  <div class="bar-sec">
+    <div class="bar-row"><span class="bar-name">Consórcio (a.a.)</span><div class="bar-track"><div class="bar-fill" id="br_cons" style="background:#16A34A"></div></div><span class="bar-pct" id="bv_cons" style="color:#16A34A">—</span></div>
+    <div class="bar-row"><span class="bar-name">100% CDI (a.a.)</span><div class="bar-track"><div class="bar-fill" id="br_cdi" style="background:#2563EB"></div></div><span class="bar-pct" id="bv_cdi" style="color:#2563EB">—</span></div>
+    <div class="bar-row"><span class="bar-name">LCI 90% CDI (a.a.)</span><div class="bar-track"><div class="bar-fill" id="br_lci" style="background:#7C3AED"></div></div><span class="bar-pct" id="bv_lci" style="color:#7C3AED">—</span></div>
+    <div class="bar-row"><span class="bar-name">CDB 110% CDI (a.a.)</span><div class="bar-track"><div class="bar-fill" id="br_cdb" style="background:#D97706"></div></div><span class="bar-pct" id="bv_cdb" style="color:#D97706">—</span></div>
+  </div>
+</div>
+
+<!-- Ops table -->
+<div>
+  <div class="ops-hdr">
+    <span class="ops-title">Melhores operações</span>
+    <div class="ops-legend"><span class="ops-legend-dot"></span> ROI a.a. acima de 15%</div>
+  </div>
+  <div class="ops-table-wrap">
+    <table>
+      <thead><tr><th>Nome</th><th>Administradora</th><th>Tipo</th><th>Crédito</th><th>Investido</th><th>Lucro</th><th>ROI</th><th>ROI a.a.</th><th>vs CDI</th></tr></thead>
+      <tbody id="ops_body"><tr class="empty-row"><td colspan="9">Nenhuma operação adicionada ainda</td></tr></tbody>
+    </table>
+  </div>
+  <button class="add-btn" onclick="addOp()">+ Adicionar operação atual à lista</button>
+</div>
+
+</div><!-- /page -->
+
+<!-- Copy FAB -->
+<button class="copy-fab" id="copyFab" onclick="toggleCopy()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+  Copiar resumo operação
+</button>
+<div class="copy-panel" id="copyPanel">
+  <div class="cp-hdr"><span class="cp-title">Resumo para investidor</span><button class="cp-close" onclick="toggleCopy()">×</button></div>
+  <div class="cp-area"><pre id="copyText"></pre></div>
+  <div class="cp-footer">
+    <button class="cpbtn p" onclick="doCopy()">Copiar texto</button>
+    <button class="cpbtn s" onclick="toggleCopy()">Fechar</button>
+  </div>
+</div>
+<div class="copy-toast" id="copyToast">✓ Copiado — cole no WhatsApp</div>
+
+<script>
+const g=id=>document.getElementById(id);
+const fmt=v=>'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtP=v=>Number(v).toFixed(2).replace('.',',')+' %';
+
+let ops=[],opN=0,pdfDone=false,lastC={},metaAdmin='',metaTipo='';
+
+// ── NOVO CÁLCULO (reset completo via sessionStorage) ──────
+function novoCalculo(){
+  if(!confirm('Limpar todos os dados e iniciar um novo cálculo?')) return;
+  sessionStorage.setItem('clearOnLoad','1');
+  location.reload();
+}
+window.addEventListener('load',()=>{
+  if(sessionStorage.getItem('clearOnLoad')==='1'){
+    sessionStorage.removeItem('clearOnLoad');
+    // forçar todos inputs/selects ao estado inicial
+    document.querySelectorAll('input:not([readonly])').forEach(el=>{
+      el.value=el.defaultValue||'';
+      el.classList.remove('af');
+    });
+    document.querySelectorAll('select').forEach(el=>el.selectedIndex=0);
+  }
+});
+
+function toggleSec(id){
+  const el=g(id),tog=g('tog_'+id),h=el.style.display==='none';
+  el.style.display=h?'':'none';
+  tog.classList.toggle('open',h);
+}
+
+function syncMeta(){
+  metaAdmin=g('f_admin').value.trim();
+  metaTipo=g('f_tipo').value;
+}
+
+function cdiP(cdi,pct,m){return Math.pow(1+(cdi/100)*pct,m/12)-1}
+
+function calc(){
+  const credito=parseFloat(g('f_credito').value)||0;
+  const saldo  =parseFloat(g('f_saldo').value)||0;
+  const parcela=parseFloat(g('f_parcela').value)||0;
+  const entrada=parseFloat(g('f_entrada').value)||0;
+  const meses  =parseFloat(g('f_meses').value)||0;
+  const idx    =parseFloat(g('f_indice').value)||0;
+  const lt     =parseFloat(g('f_lt').value)||0;
+  const le     =parseFloat(g('f_le').value)||0;
+  const cdi    =parseFloat(g('f_cdi').value)||0;
+
+  const ll=lt-le;
+  g('f_ll').value=ll.toFixed(1);
+
+  const vEmb =credito*(le/100);
+  const vLiv =credito*(ll/100);
+  const cLiq =credito-vEmb;
+  const sPos =saldo-vLiv;
+  const idxP =Math.pow(1+idx/100,meses/12)-1;
+  const cCor =credito*(1+idxP);
+  const pTot =parcela*meses;
+  const sQuit=sPos-pTot;
+  const resg =cCor-sQuit;
+  const inv  =entrada+vLiv+pTot;
+  const lucro=resg-inv;
+  const roi  =inv>0?(lucro/inv)*100:0;
+  const roiAA=meses>0?(Math.pow(1+roi/100,12/meses)-1)*100:0;
+
+  // nota saldo
+  const nota=g('nota_info');
+  if(credito>0){
+    nota.style.display='block';
+    nota.className='note';
+    nota.innerHTML='<strong>Saldo devedor:</strong> valor projetado pela administradora com correção futura estimada — não é recorrigido pelo índice. Lance livre ('+fmt(vLiv)+') abate diretamente desse saldo.';
+  }
+
+  g('c_emb').textContent=fmt(vEmb);g('c_liv').textContent=fmt(vLiv);
+  g('c_cliq').textContent=fmt(cLiq);g('c_spos').textContent=fmt(sPos);
+  g('c_idx').textContent=fmtP(idxP*100);g('c_ccor').textContent=fmt(cCor);
+  g('c_ptot').textContent=fmt(pTot);g('c_squit').textContent=fmt(sQuit);
+
+  g('k_inv').textContent=fmt(inv);g('k_res').textContent=fmt(resg);
+  g('k_luc').textContent=fmt(lucro);g('k_roi').textContent=fmtP(roiAA);
+  g('k_roi_sub').textContent='ROI período: '+fmtP(roi);
+
+  const cls=roiAA>=15?'pos':roiAA>=0?'warn':'neg';
+  const vcls=roiAA>=15?'cp':roiAA>=0?'cw':'cn';
+  g('kpi_luc').className='kpi '+cls; g('kpi_roi').className='kpi '+cls;
+  g('k_luc').className='kpi-val '+vcls; g('k_roi').className='kpi-val '+vcls;
+
+  const vars=[
+    {id:'cdi_100',did:'cdi_100d',bid:'br_cdi',bvid:'bv_cdi',pct:1.0},
+    {id:'cdi_90', did:'cdi_90d', bid:'br_lci',bvid:'bv_lci',pct:0.9},
+    {id:'cdi_110',did:'cdi_110d',bid:'br_cdb',bvid:'bv_cdb',pct:1.1},
+    {id:'cdi_ts', did:'cdi_tsd', bid:null,   bvid:null,     pct:0.97},
+  ];
+  const maxR=Math.max(roiAA,cdi*1.15,1);
+  vars.forEach(v=>{
+    const rP=cdiP(cdi,v.pct,meses)*100;
+    const rA=meses>0?(Math.pow(1+rP/100,12/meses)-1)*100:0;
+    const lA=inv*(rP/100);
+    const d=lucro-lA;
+    g(v.id).textContent=fmt(lA);
+    const de=g(v.did);
+    de.textContent=(d>=0?'+':'')+fmt(d)+' vs consórcio';
+    de.className='cr-dif '+(d>=0?'beat':'lose');
+    if(v.bid){g(v.bid).style.width=Math.min((rA/maxR)*100,100)+'%';g(v.bvid).textContent=fmtP(rA);}
+  });
+  g('br_cons').style.width=Math.min((roiAA/maxR)*100,100)+'%';
+  g('bv_cons').textContent=fmtP(roiAA);
+
+  const c100=cdiP(cdi,1.0,meses)*100;
+  lastC={credito,saldo,parcela,entrada,meses,idx,lt,le,ll,vEmb,vLiv,vLance:vEmb+vLiv,inv,resg,lucro,roi,roiAA,cdi,lucro100:inv*(c100/100),vsCdi:lucro-inv*(c100/100)};
+}
+
+function addOp(){
+  calc();
+  opN++;
+  const c=lastC;
+  const c100=cdiP(c.cdi,1.0,c.meses)*100;
+  const lA=c.inv*(c100/100);
+  ops.push({name:'Op.'+opN,admin:metaAdmin||'—',tipo:metaTipo||'—',credito:c.credito,inv:c.inv,lucro:c.lucro,roi:c.roi,roiAA:c.roiAA,vsCdi:c.lucro-lA});
+  renderOps();
+}
+
+function renderOps(){
+  ops.sort((a,b)=>b.roiAA-a.roiAA);
+  const tb=g('ops_body');
+  if(!ops.length){tb.innerHTML='<tr class="empty-row"><td colspan="9">Nenhuma operação adicionada ainda</td></tr>';return;}
+  tb.innerHTML=ops.map(op=>{
+    const hl=op.roiAA>=15;
+    const bc=op.roiAA>=15?'good':op.roiAA>=0?'warn':'bad';
+    const bt=op.roiAA>=15?'acima da meta':op.roiAA>=0?'positivo':'negativo';
+    const vc=op.vsCdi>=0?'#15803D':'#B91C1C';
+    return`<tr class="${hl?'hl':''}"><td>${op.name}</td><td style="color:var(--text2)">${op.admin}</td><td style="color:var(--text2)">${op.tipo}</td><td>${fmt(op.credito)}</td><td>${fmt(op.inv)}</td><td style="font-weight:500;color:${op.lucro>0?'#15803D':'#B91C1C'}">${fmt(op.lucro)}</td><td style="font-weight:500">${fmtP(op.roi)}</td><td style="font-weight:500;color:${op.roiAA>=15?'#15803D':op.roiAA>=0?'#B45309':'#B91C1C'}">${fmtP(op.roiAA)}</td><td style="font-weight:500;color:${vc}">${op.vsCdi>=0?'+':''}${fmt(op.vsCdi)}</td></tr>`;
+  }).join('');
+}
+
+// ── PDF — leitura via Claude API ─────────────────────────
+const zone=g('uploadZone'),inp=g('pdfInput');
+zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('dragover')});
+zone.addEventListener('dragleave',()=>zone.classList.remove('dragover'));
+zone.addEventListener('drop',e=>{
+  e.preventDefault();zone.classList.remove('dragover');
+  const f=e.dataTransfer.files[0];
+  if(f&&f.type==='application/pdf') carregarPDF(f);
+});
+inp.addEventListener('change',()=>{if(inp.files[0]) carregarPDF(inp.files[0]);});
+
+function carregarPDF(file){
+  g('parsingOverlay').classList.add('on');
+  g('uploadStatus').textContent='Lendo...';
+  zone.classList.add('loaded');
+
+  // Carregar pdf.js dinamicamente — igual ao teste de diagnóstico que funcionou
+  if(typeof pdfjsLib==='undefined'){
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload=()=>{
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      lerPDF(file);
+    };
+    s.onerror=()=>erroUpload(file.name,'pdf.js não carregou — verifique sua conexão');
+    document.head.appendChild(s);
+  } else {
+    lerPDF(file);
+  }
+}
+
+async function lerPDF(file){
+  try{
+    const buf=await file.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
+    let text='';
+    for(let i=1;i<=pdf.numPages;i++){
+      const page=await pdf.getPage(i);
+      const content=await page.getTextContent();
+      text+=content.items.map(s=>s.str).join(' ')+'\n';
+    }
+    parseExtrato(text,file.name);
+  }catch(e){
+    erroUpload(file.name,e.message);
+  }
+  g('parsingOverlay').classList.remove('on');
+}
+
+function erroUpload(fname,msg){
+  g('parsingOverlay').classList.remove('on');
+  g('uploadStatus').textContent=fname+' — preencha os campos manualmente';
+  showNota('ℹ️ Não foi possível ler o PDF automaticamente. Preencha os campos manualmente.<br><small style="color:var(--text3)">'+msg+'</small>','warn');
+  pdfDone=true; updateSteps();
+}
+
+// ── PARSE ─────────────────────────────────────────────────
+function parseBRL(s){
+  s=s.trim().replace(/[^\d.,]/g,'');
+  if(/^\d{1,3}(\.\d{3})*,\d{2}$/.test(s)) return parseFloat(s.replace(/\./g,'').replace(',','.'));
+  if(/^\d{1,3}(,\d{3})*\.\d{2}$/.test(s)) return parseFloat(s.replace(/,/g,''));
+  return parseFloat(s.replace(',','.'))||0;
+}
+
+function parseExtrato(text,fname){
+  // Normalizar: colapsar espaços múltiplos em cada linha, preservar quebras
+  const t=text.split('\n').map(l=>l.replace(/[ \t]+/g,' ').trim()).join('\n')
+    .replace(/R\$\s+/g,'R$');
+
+  const found={};
+
+  // CRÉDITO — "Valor Crédito: 91,482.37" ou "Valor Crédito: R$323.416,17"
+  let m=t.match(/Valor\s+Cr[eé]dito[:\s]+R?\$?\s*(\d[\d.,]+\d)/i);
+  if(m) found.credito=parseBRL(m[1]);
+
+  // PARCELA — "Valor Contrib. Mensal: 1,238.12" ou "R$3.703,11"
+  m=t.match(/Valor\s+Contrib[^:\n]*:\s*R?\$?\s*(\d[\d.,]+\d)/i);
+  if(m) found.parcela=parseBRL(m[1]);
+
+  // SALDO — maior TOTAL com exatamente 2 casas decimais (filtra percentuais)
+  const tots=[...t.matchAll(/\bTOTAL\b[^:\n]*?R?\$?\s*(\d{1,3}(?:[.,]\d{3})*[.,]\d{2})\b/gi)];
+  if(tots.length){
+    let best=0;
+    for(const x of tots){const v=parseBRL(x[1]);if(v>best)best=v;}
+    if(best>100) found.saldo=best;
+  }
+  // Fallback: Ideal Devido% × crédito (Ademicon — página 2 é imagem)
+  if(!found.saldo && found.credito){
+    m=t.match(/Ideal\s+Devido[:\s]+([\d,]+)\s*%/i);
+    if(m){
+      const pct=parseFloat(m[1].replace(',','.'));
+      if(pct>0&&pct<100){
+        found.saldo=Math.round(found.credito*(pct/100)*100)/100;
+        found.saldoNote=true;
+      }
+    }
+  }
+
+  // ADMINISTRADORA
+  m=t.match(/((?:DISAL|ADEMICON|[A-ZÁÉÍÓÚÇ][A-ZÁÉÍÓÚÇ ]{3,35})\s+(?:ADMINISTRADORA|CONSORCIOS|CONSÓRCIOS)[^,\n]{0,30})/i);
+  if(m){
+    metaAdmin=m[1].replace(/\s+Extrato.*/i,'').replace(/\s+\d{2}[\/]\d{2}.*/,'').trim().substring(0,50);
+    g('f_admin').value=metaAdmin; g('f_admin').classList.add('af');
+  }
+
+  // TIPO
+  const tipoMap={AUTOMOVEL:'Automóvel',AU:'Automóvel',IMOVEL:'Imóvel',IM:'Imóvel',
+    MOTOCICLETA:'Motocicleta',MOTO:'Motocicleta',CAMINHAO:'Caminhão',
+    TRATC:'Trator/Agrícola',TRATOR:'Trator/Agrícola',
+    AGRIC:'Maquinário Agrícola',SERVICO:'Serviço'};
+  let tipoRaw='';
+  m=t.match(/Produto[:\s]+([A-Z]{2,})\s+([A-Z]{3,})/i); if(m) tipoRaw=m[2].toUpperCase();
+  if(!tipoRaw){m=t.match(/SubProduto[:\s]+([A-Z0-9]{2,15})/i);if(m) tipoRaw=m[1].toUpperCase();}
+  if(!tipoRaw){m=t.match(/\b(AUTOMOVEL|AUTOMÓVEL|IMOVEL|IMÓVEL|MOTOCICLETA|CAMINHAO|TRATC|TRATOR|SERVICO)\b/i);if(m) tipoRaw=m[1].toUpperCase();}
+  if(tipoRaw){
+    for(const[k,v]of Object.entries(tipoMap)){
+      if(tipoRaw.replace(/[ÁÉÍÓÚÇ]/g,c=>({Á:'A',É:'E',Í:'I',Ó:'O',Ú:'U',Ç:'C'}[c]||c)).startsWith(k)){metaTipo=v;break;}
+    }
+    if(!metaTipo) metaTipo=tipoRaw;
+    const sel=g('f_tipo');
+    for(let i=0;i<sel.options.length;i++){if(sel.options[i].value===metaTipo){sel.selectedIndex=i;break;}}
+  }
+
+  // SITUAÇÃO
+  m=t.match(/Sit\.\s*de\s*Cobran[çc]a[:\s]+([A-ZÁÉÍÓÚ]+)/i);
+  const sit=m?m[1].trim():'';
+
+  // APLICAR
+  let filled=0;
+  if(found.credito){setF('f_credito',found.credito);filled++;}
+  if(found.saldo)  {setF('f_saldo',  found.saldo);  filled++;}
+  if(found.parcela){setF('f_parcela',found.parcela);filled++;}
+
+  g('uploadStatus').textContent=fname+' — '+filled+' campo(s) extraído(s)'+(metaAdmin?' · '+metaAdmin:'');
+  pdfDone=true;
+
+  if(/EXCLU|CANCEL|INADIMP/i.test(sit)){
+    showNota('⚠️ Situação: <strong>"'+sit+'"</strong>. Verifique com a administradora antes de negociar.','warn');
+  } else if(found.saldoNote){
+    showNota('⚠️ Saldo estimado via percentual do extrato — confirme o valor real com a administradora.','warn');
+  }
+
+  if(filled>0) calc();
+  updateSteps();
+}
+
+function setF(id,v){
+  const el=g(id); el.value=v.toFixed(2); el.classList.add('af');
+}
+
+function showNota(html,cls=''){
+  const n=g('nota_info'); n.style.display='block';
+  n.className='note'+(cls?' '+cls:''); n.innerHTML=html;
+}
+
+// ── STEPS ────────────────────────────────────────────────
+function updateSteps(){
+  const hasPdf=pdfDone, hasRes=lastC&&lastC.lucro!==undefined;
+  g('step1').className='gs '+(hasPdf?'done':'active');
+  g('dot1').textContent=hasPdf?'✓':'1';
+  g('lbl1').style.color=hasPdf?'var(--pos)':'var(--info)';
+  g('div1_lbl').style.color=hasPdf?'var(--pos)':'var(--info)';
+  if(hasPdf){
+    g('step2').className='gs active';
+    g('dot2').style.cssText='background:#EFF6FF;border-color:var(--info);color:var(--info)';
+    g('lbl2').style.color='var(--info)'; g('div2_lbl').style.color='var(--info)';
+  }
+  if(hasRes){
+    g('step3').className='gs done'; g('dot3').textContent='✓';
+    g('lbl3').style.color='var(--pos)'; g('div3_lbl').style.color='var(--pos)';
+  }
+}
+
+// ── COPY ─────────────────────────────────────────────────
+function buildCopy(){
+  const c=lastC;
+  if(!c.credito) return '— preencha os campos para gerar o resumo —';
+  const emoji=c.roiAA>=15?'🟢':c.roiAA>=0?'🟡':'🔴';
+  const admin=metaAdmin||g('f_admin').value||'—';
+  const tipo =metaTipo ||g('f_tipo').value ||'—';
+  const vsT=c.vsCdi>=0?`+${fmt(c.vsCdi)} acima do CDI`:`${fmt(c.vsCdi)} abaixo do CDI`;
+  const mStr=c.meses===6?'180 dias':c.meses+' meses';
+  return`*📋 Oportunidade — Easy Consórcio*
+
+*Dados da cota*
+• Administradora: ${admin}
+• Tipo de bem: ${tipo}
+• Crédito: ${fmt(c.credito)}
+• Saldo devedor: ${fmt(c.saldo)}
+• Parcela atual: ${fmt(c.parcela)}/mês
+• Prazo até resgate: ${mStr}
+
+*Estrutura de lance*
+• Lance total: ${c.lt}% (${fmt(c.vLance)})
+• Lance embutido: ${c.le}% (${fmt(c.vEmb)})
+• Lance livre: ${c.ll}% (${fmt(c.vLiv)})
+• Entrada/compra da cota: ${fmt(c.entrada)}
+
+*Resultados*
+• Total investido: ${fmt(c.inv)}
+• Crédito líquido recebido: ${fmt(c.resg)}
+• 💰 Lucro estimado: ${fmt(c.lucro)}
+• ${emoji} ROI anualizado: ${fmtP(c.roiAA)}
+
+*vs Renda Fixa (CDI ${fmtP(c.cdi)} a.a.)*
+• 100% CDI renderia: ${fmt(c.lucro100)}
+• Diferença: ${vsT}
+
+_Índice de correção: ${fmtP(c.idx)} a.a._
+_Cálculo considerando quitação + resgate ${mStr}_`;
+}
+
+function toggleCopy(){
+  const p=g('copyPanel');
+  if(!p.classList.contains('open')) g('copyText').textContent=buildCopy();
+  p.classList.toggle('open');
+}
+
+function doCopy(){
+  const text=g('copyText').textContent;
+  navigator.clipboard.writeText(text).then(showToast).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta); showToast();
+  });
+}
+
+function showToast(){
+  const t=g('copyToast'); t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── INIT ─────────────────────────────────────────────────
+document.querySelectorAll('input:not([readonly])').forEach(el=>{
+  if(el.id!=='f_cdi2') el.addEventListener('input',()=>{
+    if(el.id==='f_cdi') g('f_cdi2').value=el.value;
+    calc(); updateSteps();
+  });
+});
+
+updateSteps();
+</script>
+</body>
+</html>
