@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculadora de Consórcio</title>
+<title>Calculadora de Consórcio — Easy Consórcio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -17,10 +17,10 @@
 }
 html{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text1);font-size:14px;line-height:1.6}
 body{min-height:100vh;padding:48px 24px 100px}
-.page{max-width:780px;margin:0 auto}
+.page{max-width:800px;margin:0 auto}
 
 /* Header */
-.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:28px}
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:32px}
 .hdr-left .logo{font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
 .hdr-left h1{font-size:22px;font-weight:300;letter-spacing:-.02em}
 .hdr-left h1 strong{font-weight:600}
@@ -28,18 +28,12 @@ body{min-height:100vh;padding:48px 24px 100px}
 .new-btn:hover{background:#FEE2E2;border-color:var(--neg);color:var(--neg)}
 .new-btn svg{width:12px;height:12px;stroke:currentColor;flex-shrink:0}
 
-/* Meta chips */
-.meta-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;padding:5px 10px;border-radius:50px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text2)}
-.chip.on{background:#EFF6FF;border-color:#BFDBFE;color:var(--info)}
-.chip svg{width:12px;height:12px;stroke:currentColor;flex-shrink:0}
-
 /* Guide */
 .guide-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:32px}
-.gs{background:var(--surface);padding:18px 20px;position:relative}
+.gs{background:var(--surface);padding:16px 18px;position:relative}
 .gs.active{background:#FAFAF9}
 .gs.done{background:#F0FDF4}
-.gs-top{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.gs-top{display:flex;align-items:center;gap:7px;margin-bottom:6px}
 .gs-dot{width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--text3);flex-shrink:0}
 .gs.active .gs-dot{background:#EFF6FF;border-color:var(--info);color:var(--info)}
 .gs.done .gs-dot{background:#DCFCE7;border-color:var(--pos);color:var(--pos);font-size:11px}
@@ -56,7 +50,7 @@ body{min-height:100vh;padding:48px 24px 100px}
 .sdiv .line{flex:1;height:1px;background:var(--border)}
 
 /* Upload */
-.upload-zone{border:1.5px dashed var(--border-strong);border-radius:var(--r);padding:22px 20px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color .2s,background .2s;margin-bottom:8px;background:var(--surface)}
+.upload-zone{border:1.5px dashed var(--border-strong);border-radius:var(--r);padding:20px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color .2s,background .2s;margin-bottom:8px;background:var(--surface)}
 .upload-zone:hover,.upload-zone.dragover{border-color:var(--info);background:#EFF6FF}
 .upload-zone.loaded{border-color:var(--pos);background:#F0FDF4;border-style:solid}
 .uico{width:36px;height:36px;border-radius:var(--rs);background:var(--bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -75,11 +69,11 @@ input[type="file"]{display:none}
 .spinner{width:13px;height:13px;border:2px solid #BFDBFE;border-top-color:var(--info);border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* Sections */
+/* Section */
 .section{margin-bottom:22px}
 .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;cursor:pointer;user-select:none}
 .sec-title{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)}
-.sec-tog{font-size:11px;color:var(--text3);transition:transform .2s}
+.sec-tog{font-size:11px;color:var(--text3);transition:transform .2s;display:inline-block}
 .sec-tog.open{transform:rotate(180deg)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
@@ -92,12 +86,31 @@ input[type="file"]{display:none}
 .field input,.field select{font-size:14px;font-family:inherit;padding:9px 11px;border-radius:var(--rs);border:1px solid var(--border);background:var(--surface);color:var(--text1);width:100%;transition:border-color .15s}
 .field input:focus,.field select:focus{outline:none;border-color:var(--info)}
 .field input.af{border-color:var(--pos);background:#F0FDF4}
+.field input.warn-field{border-color:var(--warn);background:#FFFBEB}
 .field input[readonly]{background:var(--bg);color:var(--text2);cursor:default}
 .field .hint{font-size:11px;color:var(--text3)}
+.field .warn-hint{font-size:11px;color:var(--warn);font-weight:500}
 
-/* Info note */
+/* Toggle */
+.toggle-group{display:flex;gap:1px;background:var(--border);border-radius:var(--rs);overflow:hidden;margin-bottom:0}
+.toggle-btn{flex:1;padding:9px 12px;font-size:12px;font-weight:500;font-family:inherit;border:none;background:var(--surface);color:var(--text2);cursor:pointer;transition:background .15s,color .15s;text-align:center}
+.toggle-btn.active{background:var(--info);color:#fff}
+.toggle-btn:first-child{border-radius:var(--rs) 0 0 var(--rs)}
+.toggle-btn:last-child{border-radius:0 var(--rs) var(--rs) 0}
+
+/* Notes */
 .note{font-size:11px;color:var(--text2);background:#EFF6FF;border-left:2px solid var(--info);border-radius:0 var(--rs) var(--rs) 0;padding:8px 12px;margin-bottom:18px;line-height:1.5}
-.note.warn{background:#FEF9C3;border-color:var(--warn)}
+.note.warn{background:#FFFBEB;border-color:var(--warn)}
+.note.pos{background:#F0FDF4;border-color:var(--pos)}
+.note.neg{background:#FEF2F2;border-color:var(--neg)}
+
+/* Parcela breakdown */
+.parcela-box{background:var(--bg);border-radius:var(--rs);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.parcela-box .pb-item{text-align:center}
+.parcela-box .pb-lbl{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px}
+.parcela-box .pb-val{font-size:15px;font-weight:500}
+.parcela-box .pb-arrow{color:var(--text3);font-size:18px}
+.parcela-box .pb-economy{font-size:11px;color:var(--pos);font-weight:500;margin-top:2px}
 
 /* KPI strip */
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:26px}
@@ -120,6 +133,8 @@ input[type="file"]{display:none}
 .ci-lbl{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
 .ci-val{font-size:14px;font-weight:500}
 .ci-fml{font-size:10px;color:var(--text3);margin-top:3px;font-family:monospace}
+.ci.highlight{background:#F0FDF4}
+.ci.highlight .ci-val{color:var(--pos)}
 
 /* CDI */
 .cdi-wrap{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;margin-bottom:26px}
@@ -138,20 +153,20 @@ input[type="file"]{display:none}
 .bar-sec{padding:13px 18px}
 .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
 .bar-row:last-child{margin-bottom:0}
-.bar-name{font-size:11px;color:var(--text2);width:130px;flex-shrink:0}
+.bar-name{font-size:11px;color:var(--text2);width:140px;flex-shrink:0}
 .bar-track{flex:1;height:4px;background:var(--bg);border-radius:2px;overflow:hidden}
 .bar-fill{height:100%;border-radius:2px;transition:width .4s}
 .bar-pct{font-size:11px;font-weight:500;width:48px;text-align:right;flex-shrink:0}
 
-/* Ops table */
+/* Ops */
 .ops-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .ops-title{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)}
 .ops-legend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3)}
 .ops-legend-dot{width:8px;height:8px;border-radius:2px;background:#DCFCE7;border:1px solid #86EFAC}
-.ops-table-wrap{border-radius:var(--r);border:1px solid var(--border);overflow:hidden;margin-bottom:10px}
-table{width:100%;border-collapse:collapse;font-size:12px}
+.ops-table-wrap{border-radius:var(--r);border:1px solid var(--border);overflow:hidden;margin-bottom:10px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:700px}
 thead tr{background:var(--bg)}
-th{padding:8px 10px;text-align:left;font-weight:500;font-size:10px;color:var(--text2);letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border)}
+th{padding:8px 10px;text-align:left;font-weight:500;font-size:10px;color:var(--text2);letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border);white-space:nowrap}
 td{padding:8px 10px;border-bottom:1px solid var(--border)}
 tr:last-child td{border-bottom:none}
 tr.hl td{background:#F0FDF4}
@@ -166,7 +181,7 @@ tr.hl td{background:#F0FDF4}
 /* Copy FAB */
 .copy-fab{position:fixed;bottom:28px;right:28px;display:flex;align-items:center;gap:8px;background:#1A1A1A;color:#fff;border:none;border-radius:50px;padding:12px 20px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.2);z-index:100;transition:transform .15s,box-shadow .15s}
 .copy-fab:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.28)}
-.copy-fab svg{width:16px;height:16px;flex-shrink:0}
+.copy-fab svg{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none}
 .copy-fab.copied{background:var(--pos)}
 .copy-panel{position:fixed;bottom:84px;right:28px;width:340px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:0 8px 32px rgba(0,0,0,.12);z-index:99;display:none;overflow:hidden}
 .copy-panel.open{display:block}
@@ -189,9 +204,7 @@ tr.hl td{background:#F0FDF4}
   .g3,.g4{grid-template-columns:1fr 1fr}
   .gs-arrow{display:none}
   .copy-panel{right:16px;left:16px;width:auto;bottom:76px}
-  .copy-fab{bottom:20px;right:16px}
-  table{font-size:11px}
-  th,td{padding:7px 8px}
+  .copy-fab{bottom:20px;right:16px;padding:10px 16px;font-size:12px}
 }
 </style>
 </head>
@@ -201,7 +214,7 @@ tr.hl td{background:#F0FDF4}
 <!-- Header -->
 <div class="hdr">
   <div class="hdr-left">
-    <div class="logo">Análise de Consórcio</div>
+    <div class="logo">Easy Consórcio</div>
     <h1>Calculadora de <strong>lance + resgate</strong></h1>
   </div>
   <button class="new-btn" onclick="novoCalculo()">
@@ -210,26 +223,24 @@ tr.hl td{background:#F0FDF4}
   </button>
 </div>
 
-
-
 <!-- Guide -->
 <div class="guide-steps">
   <div class="gs active" id="step1">
     <div class="gs-top"><span class="gs-dot" id="dot1">1</span><span class="gs-lbl" id="lbl1">Passo 1</span></div>
     <div class="gs-title">Envie o extrato</div>
-    <div class="gs-sub">Upload do PDF da administradora. Crédito, saldo e parcela preenchidos automaticamente.</div>
+    <div class="gs-sub">Upload do PDF — dados extraídos automaticamente.</div>
     <div class="gs-arrow"></div>
   </div>
   <div class="gs" id="step2">
     <div class="gs-top"><span class="gs-dot" id="dot2">2</span><span class="gs-lbl" id="lbl2">Passo 2</span></div>
     <div class="gs-title">Configure a operação</div>
-    <div class="gs-sub">Defina entrada, prazo, índice de correção e percentuais de lance embutido e livre.</div>
+    <div class="gs-sub">Lance, prazo, índice e estratégia de redução.</div>
     <div class="gs-arrow"></div>
   </div>
   <div class="gs" id="step3">
     <div class="gs-top"><span class="gs-dot" id="dot3">3</span><span class="gs-lbl" id="lbl3">Passo 3</span></div>
     <div class="gs-title">Análise dos resultados</div>
-    <div class="gs-sub">Leia os KPIs, compare com o CDI e copie o resumo para enviar via WhatsApp.</div>
+    <div class="gs-sub">KPIs, comparativo CDI e resumo para compartilhar.</div>
   </div>
 </div>
 
@@ -239,7 +250,7 @@ tr.hl td{background:#F0FDF4}
   <div class="uico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg></div>
   <div class="utxt">
     <div class="utitle">Arraste ou selecione o extrato PDF</div>
-    <div class="usub">Crédito, saldo, parcela, administradora e tipo preenchidos automaticamente</div>
+    <div class="usub">Crédito, saldo, parcela, parcelas restantes e administradora preenchidos automaticamente</div>
     <div class="ustat" id="uploadStatus"></div>
   </div>
   <button class="upload-btn" onclick="document.getElementById('pdfInput').click()">Selecionar PDF</button>
@@ -256,11 +267,11 @@ tr.hl td{background:#F0FDF4}
     <span class="sec-tog open" id="tog_sec_inputs">▾</span>
   </div>
   <div id="sec_inputs">
+    <!-- Linha 1: Admin, Tipo, Entrada -->
     <div class="g3 mb12">
       <div class="field">
         <label>Administradora</label>
-        <input autocomplete="off" type="text" id="f_admin" placeholder="ex: Ademicon, Disal..." oninput="syncMeta()">
-        <span class="hint">preenchido pelo PDF ou manual</span>
+        <input autocomplete="off" type="text" id="f_admin" placeholder="ex: Caixa, Disal..." oninput="syncMeta()">
       </div>
       <div class="field">
         <label>Tipo de bem</label>
@@ -277,33 +288,41 @@ tr.hl td{background:#F0FDF4}
         </select>
       </div>
       <div class="field">
-        <label>Entrada / Compra (R$)</label>
+        <label>Entrada / Compra da cota (R$)</label>
         <input autocomplete="off" type="number" id="f_entrada" step="0.01" placeholder="ex: 16.000,00">
       </div>
     </div>
-    <div class="g3 mb12">
+    <!-- Linha 2: Crédito, Saldo, Parcela, Parcelas restantes -->
+    <div class="g4 mb12">
       <div class="field">
         <label>Crédito (R$)</label>
-        <input autocomplete="off" type="number" id="f_credito" step="0.01" placeholder="ex: 323.416,17">
-        <span class="hint">extraído do extrato</span>
+        <input autocomplete="off" type="number" id="f_credito" step="0.01" placeholder="ex: 536.628,85">
+        <span class="hint">do extrato</span>
       </div>
       <div class="field">
         <label>Saldo devedor (R$)</label>
-        <input autocomplete="off" type="number" id="f_saldo" step="0.01" placeholder="ex: 229.661,00">
+        <input autocomplete="off" type="number" id="f_saldo" step="0.01" placeholder="ex: 459.580,50">
         <span class="hint">total futuro a pagar</span>
       </div>
       <div class="field">
         <label>Parcela atual (R$)</label>
-        <input autocomplete="off" type="number" id="f_parcela" step="0.01" placeholder="ex: 3.703,11">
+        <input autocomplete="off" type="number" id="f_parcela" step="0.01" placeholder="ex: 3.125,86">
+      </div>
+      <div class="field">
+        <label>Parcelas restantes</label>
+        <input autocomplete="off" type="number" id="f_parc_rest" placeholder="ex: 147" min="1">
+        <span class="hint">do extrato</span>
       </div>
     </div>
+    <!-- Linha 3: Meses, Índice, CDI -->
     <div class="g3 mb12">
       <div class="field">
         <label>Meses até resgate</label>
-        <input autocomplete="off" type="number" id="f_meses" value="7" min="1" max="120">
+        <input autocomplete="off" type="number" id="f_meses" value="6" min="1" max="120">
+        <span class="hint">prazo pós-contemplação</span>
       </div>
       <div class="field">
-        <label>Índice anual (%)</label>
+        <label>Índice de correção anual (%)</label>
         <input autocomplete="off" type="number" id="f_indice" value="5" step="0.1">
         <span class="hint">IPCA, INCC, IGP-M...</span>
       </div>
@@ -313,19 +332,50 @@ tr.hl td{background:#F0FDF4}
         <span class="hint">Selic atual</span>
       </div>
     </div>
-    <div class="g3">
+    <!-- Linha 4: Lance total, Lance embutido (com teto), Lance livre -->
+    <div class="g3 mb12">
       <div class="field">
         <label>Lance total (%)</label>
-        <input autocomplete="off" type="number" id="f_lt" value="30" step="0.5">
+        <input autocomplete="off" type="number" id="f_lt" value="30" step="0.5" oninput="validarLance()">
+        <span class="hint">máximo ofertado</span>
       </div>
       <div class="field">
-        <label>Lance embutido (%)</label>
-        <input autocomplete="off" type="number" id="f_le" value="10" step="0.5">
+        <label>Lance embutido (%) <span id="teto_badge" style="font-size:10px;color:var(--warn);display:none">máx 50%</span></label>
+        <input autocomplete="off" type="number" id="f_le" value="10" step="0.5" oninput="validarLance()">
+        <span class="hint" id="teto_hint">descontado do crédito</span>
+        <span class="warn-hint" id="teto_warn" style="display:none"></span>
       </div>
       <div class="field">
         <label>Lance livre (%)</label>
         <input autocomplete="off" type="number" id="f_ll" readonly>
-        <span class="hint">calculado automaticamente</span>
+        <span class="hint">recurso próprio — calculado</span>
+      </div>
+    </div>
+    <!-- Linha 5: Estratégia de redução -->
+    <div class="field">
+      <label>Estratégia pós-lance — atualização do saldo devedor</label>
+      <div class="toggle-group" style="margin-top:4px">
+        <button class="toggle-btn" id="btn_parcela" onclick="setModo('parcela')">📉 Reduzir Parcela</button>
+        <button class="toggle-btn active" id="btn_prazo" onclick="setModo('prazo')">⏱ Reduzir Prazo</button>
+      </div>
+      <span class="hint" id="modo_hint" style="margin-top:4px">Reduzir Prazo: mantém a parcela atual, reduz o número de parcelas restantes.</span>
+    </div>
+    <!-- Box parcela nova (visível quando modo = parcela) -->
+    <div class="parcela-box" id="parcela_box" style="display:none">
+      <div class="pb-item">
+        <div class="pb-lbl">Parcela atual</div>
+        <div class="pb-val" id="pb_atual">—</div>
+      </div>
+      <div class="pb-arrow">→</div>
+      <div class="pb-item">
+        <div class="pb-lbl">Parcela após lance</div>
+        <div class="pb-val" id="pb_nova" style="color:var(--pos)">—</div>
+        <div class="pb-economy" id="pb_eco"></div>
+      </div>
+      <div class="pb-arrow">×</div>
+      <div class="pb-item">
+        <div class="pb-lbl">Parcelas restantes</div>
+        <div class="pb-val" id="pb_rest">—</div>
       </div>
     </div>
   </div>
@@ -338,8 +388,8 @@ tr.hl td{background:#F0FDF4}
 
 <!-- KPIs -->
 <div class="kpis">
-  <div class="kpi info" id="kpi_inv"><div class="kpi-lbl">Total investido</div><div class="kpi-val" id="k_inv">—</div><div class="kpi-sub">entrada + lance + parcelas</div></div>
-  <div class="kpi info" id="kpi_res"><div class="kpi-lbl">Valor líquido resgate</div><div class="kpi-val" id="k_res">—</div><div class="kpi-sub">crédito corrigido − saldo</div></div>
+  <div class="kpi info" id="kpi_inv"><div class="kpi-lbl">Total investido</div><div class="kpi-val" id="k_inv">—</div><div class="kpi-sub">entrada + lance livre + parcelas</div></div>
+  <div class="kpi info" id="kpi_res"><div class="kpi-lbl">Crédito líquido resgate</div><div class="kpi-val" id="k_res">—</div><div class="kpi-sub">crédito corrigido − saldo</div></div>
   <div class="kpi" id="kpi_luc"><div class="kpi-lbl">Lucro estimado</div><div class="kpi-val" id="k_luc">—</div><div class="kpi-sub">resgate − total investido</div></div>
   <div class="kpi" id="kpi_roi"><div class="kpi-lbl">ROI anualizado</div><div class="kpi-val" id="k_roi">—</div><div class="kpi-sub" id="k_roi_sub">—</div></div>
 </div>
@@ -352,14 +402,18 @@ tr.hl td{background:#F0FDF4}
   </div>
   <div id="sec_calc">
     <div class="cgrid">
-      <div class="ci"><div class="ci-lbl">Lance embutido</div><div class="ci-val" id="c_emb">—</div><div class="ci-fml">crédito × embutido%</div></div>
-      <div class="ci"><div class="ci-lbl">Lance livre</div><div class="ci-val" id="c_liv">—</div><div class="ci-fml">crédito × livre%</div></div>
-      <div class="ci"><div class="ci-lbl">Crédito líquido</div><div class="ci-val" id="c_cliq">—</div><div class="ci-fml">crédito − embutido</div></div>
-      <div class="ci"><div class="ci-lbl">Saldo pós lance</div><div class="ci-val" id="c_spos">—</div><div class="ci-fml">saldo − lance livre</div></div>
+      <div class="ci"><div class="ci-lbl">Lance total R$</div><div class="ci-val" id="c_lt">—</div><div class="ci-fml">crédito × lance total%</div></div>
+      <div class="ci"><div class="ci-lbl">Lance embutido R$</div><div class="ci-val" id="c_emb">—</div><div class="ci-fml">crédito × embutido%</div></div>
+      <div class="ci"><div class="ci-lbl">Lance livre R$</div><div class="ci-val" id="c_liv">—</div><div class="ci-fml">crédito × livre%</div></div>
+      <div class="ci highlight"><div class="ci-lbl">Crédito líquido</div><div class="ci-val" id="c_cliq">—</div><div class="ci-fml">crédito − embutido</div></div>
+      <div class="ci highlight"><div class="ci-lbl">Saldo pós lance</div><div class="ci-val" id="c_spos">—</div><div class="ci-fml">saldo − lance total R$</div></div>
+      <div class="ci"><div class="ci-lbl">Parcela no período</div><div class="ci-val" id="c_pnova">—</div><div class="ci-fml" id="c_pnova_fml">—</div></div>
+      <div class="ci"><div class="ci-lbl">Parcelas pagas</div><div class="ci-val" id="c_ptot">—</div><div class="ci-fml">parcela × meses</div></div>
       <div class="ci"><div class="ci-lbl">Índice período</div><div class="ci-val" id="c_idx">—</div><div class="ci-fml">(1+anual)^(m/12)−1</div></div>
-      <div class="ci"><div class="ci-lbl">Crédito corrigido</div><div class="ci-val" id="c_ccor">—</div><div class="ci-fml">crédito × (1+idx)</div></div>
-      <div class="ci"><div class="ci-lbl">Parcelas totais</div><div class="ci-val" id="c_ptot">—</div><div class="ci-fml">parcela × meses</div></div>
-      <div class="ci"><div class="ci-lbl">Saldo a quitar</div><div class="ci-val" id="c_squit">—</div><div class="ci-fml">saldo pós − parcelas</div></div>
+      <div class="ci"><div class="ci-lbl">Crédito corrigido</div><div class="ci-val" id="c_ccor">—</div><div class="ci-fml">crédito liq × (1+idx)</div></div>
+      <div class="ci"><div class="ci-lbl">Saldo a quitar</div><div class="ci-val" id="c_squit">—</div><div class="ci-fml">saldo pós − parc. pagas</div></div>
+      <div class="ci"><div class="ci-lbl">Valor resgate</div><div class="ci-val" id="c_resg">—</div><div class="ci-fml">corrigido − saldo quitar</div></div>
+      <div class="ci"><div class="ci-lbl">Total investido</div><div class="ci-val" id="c_inv">—</div><div class="ci-fml">entrada+livre+parcelas</div></div>
     </div>
   </div>
 </div>
@@ -396,18 +450,21 @@ tr.hl td{background:#F0FDF4}
   </div>
   <div class="ops-table-wrap">
     <table>
-      <thead><tr><th>Nome</th><th>Administradora</th><th>Tipo</th><th>Crédito</th><th>Investido</th><th>Lucro</th><th>ROI</th><th>ROI a.a.</th><th>vs CDI</th></tr></thead>
-      <tbody id="ops_body"><tr class="empty-row"><td colspan="9">Nenhuma operação adicionada ainda</td></tr></tbody>
+      <thead><tr>
+        <th>Nome</th><th>Admin.</th><th>Tipo</th><th>Crédito</th>
+        <th>Investido</th><th>Lucro</th><th>ROI</th><th>ROI a.a.</th><th>vs CDI</th><th>Modo</th>
+      </tr></thead>
+      <tbody id="ops_body"><tr class="empty-row"><td colspan="10">Nenhuma operação adicionada ainda</td></tr></tbody>
     </table>
   </div>
   <button class="add-btn" onclick="addOp()">+ Adicionar operação atual à lista</button>
 </div>
 
-</div><!-- /page -->
+</div>
 
 <!-- Copy FAB -->
 <button class="copy-fab" id="copyFab" onclick="toggleCopy()">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+  <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
   Copiar resumo operação
 </button>
 <div class="copy-panel" id="copyPanel">
@@ -426,8 +483,9 @@ const fmt=v=>'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,max
 const fmtP=v=>Number(v).toFixed(2).replace('.',',')+' %';
 
 let ops=[],opN=0,pdfDone=false,lastC={},metaAdmin='',metaTipo='';
+let modoReducao='prazo'; // 'prazo' ou 'parcela'
 
-// ── NOVO CÁLCULO (reset completo via sessionStorage) ──────
+// ── NOVO CÁLCULO ─────────────────────────────────────────
 function novoCalculo(){
   if(!confirm('Limpar todos os dados e iniciar um novo cálculo?')) return;
   sessionStorage.setItem('clearOnLoad','1');
@@ -436,19 +494,15 @@ function novoCalculo(){
 window.addEventListener('load',()=>{
   if(sessionStorage.getItem('clearOnLoad')==='1'){
     sessionStorage.removeItem('clearOnLoad');
-    // forçar todos inputs/selects ao estado inicial
-    document.querySelectorAll('input:not([readonly])').forEach(el=>{
-      el.value=el.defaultValue||'';
-      el.classList.remove('af');
-    });
+    document.querySelectorAll('input:not([readonly])').forEach(el=>{el.value=el.defaultValue||'';el.classList.remove('af','warn-field');});
     document.querySelectorAll('select').forEach(el=>el.selectedIndex=0);
   }
+  calc();
 });
 
 function toggleSec(id){
   const el=g(id),tog=g('tog_'+id),h=el.style.display==='none';
-  el.style.display=h?'':'none';
-  tog.classList.toggle('open',h);
+  el.style.display=h?'':'none'; tog.classList.toggle('open',h);
 }
 
 function syncMeta(){
@@ -456,51 +510,147 @@ function syncMeta(){
   metaTipo=g('f_tipo').value;
 }
 
-function cdiP(cdi,pct,m){return Math.pow(1+(cdi/100)*pct,m/12)-1}
+function setModo(m){
+  modoReducao=m;
+  g('btn_parcela').classList.toggle('active',m==='parcela');
+  g('btn_prazo').classList.toggle('active',m==='prazo');
+  g('modo_hint').textContent=m==='parcela'
+    ?'Reduzir Parcela: mantém as parcelas restantes, reduz o valor mensal. Estratégia recomendada para resgate rápido.'
+    :'Reduzir Prazo: mantém o valor da parcela, reduz o número de parcelas restantes.';
+  calc();
+}
+
+// ── VALIDAÇÃO LANCE EMBUTIDO (teto 50%) ──────────────────
+function validarLance(){
+  const credito=parseFloat(g('f_credito').value)||0;
+  const lt=parseFloat(g('f_lt').value)||0;
+  let le=parseFloat(g('f_le').value)||0;
+
+  const teto=50; // máximo 50% do crédito
+  const badge=g('teto_badge'),hint=g('teto_hint'),warn=g('teto_warn'),inp=g('f_le');
+
+  if(le>teto){
+    le=teto;
+    g('f_le').value=teto;
+    inp.classList.add('warn-field');
+    badge.style.display='inline';
+    warn.style.display='block';
+    warn.textContent=credito>0
+      ?'Limitado a 50% do crédito = '+fmt(credito*0.5)
+      :'Lance embutido limitado a 50% do crédito pela administradora';
+    hint.style.display='none';
+  } else {
+    inp.classList.remove('warn-field');
+    badge.style.display='none';
+    warn.style.display='none';
+    hint.style.display='block';
+  }
+
+  const ll=Math.max(0,lt-le);
+  g('f_ll').value=ll.toFixed(1);
+  calc();
+}
+
+// ── CÁLCULO PRINCIPAL ─────────────────────────────────────
+function cdiPer(cdi,pct,m){return Math.pow(1+(cdi/100)*pct,m/12)-1}
 
 function calc(){
-  const credito=parseFloat(g('f_credito').value)||0;
-  const saldo  =parseFloat(g('f_saldo').value)||0;
-  const parcela=parseFloat(g('f_parcela').value)||0;
-  const entrada=parseFloat(g('f_entrada').value)||0;
-  const meses  =parseFloat(g('f_meses').value)||0;
-  const idx    =parseFloat(g('f_indice').value)||0;
-  const lt     =parseFloat(g('f_lt').value)||0;
-  const le     =parseFloat(g('f_le').value)||0;
-  const cdi    =parseFloat(g('f_cdi').value)||0;
+  const credito    =parseFloat(g('f_credito').value)||0;
+  const saldo      =parseFloat(g('f_saldo').value)||0;
+  const parcela    =parseFloat(g('f_parcela').value)||0;
+  const parcRest   =parseFloat(g('f_parc_rest').value)||0;
+  const entrada    =parseFloat(g('f_entrada').value)||0;
+  const meses      =parseFloat(g('f_meses').value)||0;
+  const idx        =parseFloat(g('f_indice').value)||0;
+  const lt         =parseFloat(g('f_lt').value)||0;
+  const le         =Math.min(parseFloat(g('f_le').value)||0, 50);
+  const ll         =Math.max(0,lt-le);
+  const cdi        =parseFloat(g('f_cdi').value)||0;
 
-  const ll=lt-le;
   g('f_ll').value=ll.toFixed(1);
 
-  const vEmb =credito*(le/100);
-  const vLiv =credito*(ll/100);
+  // ── LÓGICA CORRIGIDA ─────────────────────────────────────
+  // Lance em R$ sempre calculado sobre o crédito
+  const vLT  =credito*(lt/100);   // lance total R$
+  const vEmb =credito*(le/100);   // lance embutido R$
+  const vLiv =credito*(ll/100);   // lance livre R$ (recurso próprio)
+
+  // Crédito líquido = crédito - embutido (o que você recebe)
   const cLiq =credito-vEmb;
-  const sPos =saldo-vLiv;
+
+  // Saldo pós lance = saldo - lance TOTAL (embutido + livre abate tudo)
+  const sPos =Math.max(0, saldo-vLT);
+
+  // Parcela no período pós-contemplação (depende do modo)
+  let parcNova=parcela;
+  if(modoReducao==='parcela' && parcRest>0 && sPos>0){
+    parcNova=sPos/parcRest;
+  }
+
+  // Custo de carregamento no período até resgate
+  const parcTot=parcNova*meses;
+
+  // Correção do crédito líquido pelo índice
   const idxP =Math.pow(1+idx/100,meses/12)-1;
-  const cCor =credito*(1+idxP);
-  const pTot =parcela*meses;
-  const sQuit=sPos-pTot;
+  const cCor =cLiq*(1+idxP);
+
+  // Saldo a quitar no resgate
+  const sQuit=Math.max(0, sPos-parcTot);
+
+  // Valor líquido recebido no resgate
   const resg =cCor-sQuit;
-  const inv  =entrada+vLiv+pTot;
+
+  // Total investido (desembolso real)
+  const inv  =entrada+vLiv+parcTot;
+
+  // Resultado
   const lucro=resg-inv;
   const roi  =inv>0?(lucro/inv)*100:0;
   const roiAA=meses>0?(Math.pow(1+roi/100,12/meses)-1)*100:0;
 
-  // nota saldo
+  // ── UI PARCELA BOX ────────────────────────────────────────
+  const showBox=modoReducao==='parcela' && parcRest>0 && sPos>0;
+  g('parcela_box').style.display=showBox?'flex':'none';
+  if(showBox){
+    g('pb_atual').textContent=fmt(parcela);
+    g('pb_nova').textContent=fmt(parcNova);
+    g('pb_rest').textContent=parcRest;
+    const eco=parcela-parcNova;
+    g('pb_eco').textContent=eco>0?'economia de '+fmt(eco)+'/mês':'';
+  }
+
+  // ── NOTA INFO ────────────────────────────────────────────
   const nota=g('nota_info');
   if(credito>0){
     nota.style.display='block';
-    nota.className='note';
-    nota.innerHTML='<strong>Saldo devedor:</strong> valor projetado pela administradora com correção futura estimada — não é recorrigido pelo índice. Lance livre ('+fmt(vLiv)+') abate diretamente desse saldo.';
+    nota.className='note pos';
+    nota.innerHTML='<strong>Saldo pós lance</strong> calculado como: Saldo devedor − Lance total (embutido + livre). '
+      +(modoReducao==='parcela' && parcRest>0
+        ?'Parcela reduzida para '+fmt(parcNova)+'/mês ('+parcRest+' parcelas × nova parcela).'
+        :'Parcela original mantida, prazo reduzido.');
   }
 
-  g('c_emb').textContent=fmt(vEmb);g('c_liv').textContent=fmt(vLiv);
-  g('c_cliq').textContent=fmt(cLiq);g('c_spos').textContent=fmt(sPos);
-  g('c_idx').textContent=fmtP(idxP*100);g('c_ccor').textContent=fmt(cCor);
-  g('c_ptot').textContent=fmt(pTot);g('c_squit').textContent=fmt(sQuit);
+  // ── INTERMEDIÁRIOS ────────────────────────────────────────
+  g('c_lt').textContent=fmt(vLT);
+  g('c_emb').textContent=fmt(vEmb);
+  g('c_liv').textContent=fmt(vLiv);
+  g('c_cliq').textContent=fmt(cLiq);
+  g('c_spos').textContent=fmt(sPos);
+  g('c_pnova').textContent=fmt(parcNova);
+  g('c_pnova_fml').textContent=modoReducao==='parcela'&&parcRest>0
+    ?'saldo pós ÷ parc.restantes':'parcela original';
+  g('c_ptot').textContent=fmt(parcTot);
+  g('c_idx').textContent=fmtP(idxP*100);
+  g('c_ccor').textContent=fmt(cCor);
+  g('c_squit').textContent=fmt(sQuit);
+  g('c_resg').textContent=fmt(resg);
+  g('c_inv').textContent=fmt(inv);
 
-  g('k_inv').textContent=fmt(inv);g('k_res').textContent=fmt(resg);
-  g('k_luc').textContent=fmt(lucro);g('k_roi').textContent=fmtP(roiAA);
+  // ── KPIs ─────────────────────────────────────────────────
+  g('k_inv').textContent=fmt(inv);
+  g('k_res').textContent=fmt(resg);
+  g('k_luc').textContent=fmt(lucro);
+  g('k_roi').textContent=fmtP(roiAA);
   g('k_roi_sub').textContent='ROI período: '+fmtP(roi);
 
   const cls=roiAA>=15?'pos':roiAA>=0?'warn':'neg';
@@ -508,6 +658,7 @@ function calc(){
   g('kpi_luc').className='kpi '+cls; g('kpi_roi').className='kpi '+cls;
   g('k_luc').className='kpi-val '+vcls; g('k_roi').className='kpi-val '+vcls;
 
+  // ── CDI ───────────────────────────────────────────────────
   const vars=[
     {id:'cdi_100',did:'cdi_100d',bid:'br_cdi',bvid:'bv_cdi',pct:1.0},
     {id:'cdi_90', did:'cdi_90d', bid:'br_lci',bvid:'bv_lci',pct:0.9},
@@ -516,7 +667,7 @@ function calc(){
   ];
   const maxR=Math.max(roiAA,cdi*1.15,1);
   vars.forEach(v=>{
-    const rP=cdiP(cdi,v.pct,meses)*100;
+    const rP=cdiPer(cdi,v.pct,meses)*100;
     const rA=meses>0?(Math.pow(1+rP/100,12/meses)-1)*100:0;
     const lA=inv*(rP/100);
     const d=lucro-lA;
@@ -529,62 +680,74 @@ function calc(){
   g('br_cons').style.width=Math.min((roiAA/maxR)*100,100)+'%';
   g('bv_cons').textContent=fmtP(roiAA);
 
-  const c100=cdiP(cdi,1.0,meses)*100;
-  lastC={credito,saldo,parcela,entrada,meses,idx,lt,le,ll,vEmb,vLiv,vLance:vEmb+vLiv,inv,resg,lucro,roi,roiAA,cdi,lucro100:inv*(c100/100),vsCdi:lucro-inv*(c100/100)};
+  const c100=cdiPer(cdi,1.0,meses)*100;
+  lastC={credito,saldo,parcela,parcRest,entrada,meses,idx,lt,le,ll,
+    vLT,vEmb,vLiv,cLiq,sPos,parcNova,parcTot,
+    inv,resg,lucro,roi,roiAA,cdi,
+    lucro100:inv*(c100/100),vsCdi:lucro-inv*(c100/100),
+    modo:modoReducao};
+
+  updateSteps();
 }
 
+// ── OPS TABLE ─────────────────────────────────────────────
 function addOp(){
   calc();
   opN++;
   const c=lastC;
-  const c100=cdiP(c.cdi,1.0,c.meses)*100;
-  const lA=c.inv*(c100/100);
-  ops.push({name:'Op.'+opN,admin:metaAdmin||'—',tipo:metaTipo||'—',credito:c.credito,inv:c.inv,lucro:c.lucro,roi:c.roi,roiAA:c.roiAA,vsCdi:c.lucro-lA});
+  const c100=cdiPer(c.cdi,1.0,c.meses)*100;
+  ops.push({
+    name:'Op.'+opN,admin:metaAdmin||'—',tipo:metaTipo||'—',
+    credito:c.credito,inv:c.inv,lucro:c.lucro,
+    roi:c.roi,roiAA:c.roiAA,
+    vsCdi:c.lucro-c.inv*(c100/100),
+    modo:c.modo==='parcela'?'↓ Parcela':'↓ Prazo'
+  });
   renderOps();
 }
 
 function renderOps(){
   ops.sort((a,b)=>b.roiAA-a.roiAA);
   const tb=g('ops_body');
-  if(!ops.length){tb.innerHTML='<tr class="empty-row"><td colspan="9">Nenhuma operação adicionada ainda</td></tr>';return;}
+  if(!ops.length){tb.innerHTML='<tr class="empty-row"><td colspan="10">Nenhuma operação adicionada ainda</td></tr>';return;}
   tb.innerHTML=ops.map(op=>{
     const hl=op.roiAA>=15;
     const bc=op.roiAA>=15?'good':op.roiAA>=0?'warn':'bad';
     const bt=op.roiAA>=15?'acima da meta':op.roiAA>=0?'positivo':'negativo';
     const vc=op.vsCdi>=0?'#15803D':'#B91C1C';
-    return`<tr class="${hl?'hl':''}"><td>${op.name}</td><td style="color:var(--text2)">${op.admin}</td><td style="color:var(--text2)">${op.tipo}</td><td>${fmt(op.credito)}</td><td>${fmt(op.inv)}</td><td style="font-weight:500;color:${op.lucro>0?'#15803D':'#B91C1C'}">${fmt(op.lucro)}</td><td style="font-weight:500">${fmtP(op.roi)}</td><td style="font-weight:500;color:${op.roiAA>=15?'#15803D':op.roiAA>=0?'#B45309':'#B91C1C'}">${fmtP(op.roiAA)}</td><td style="font-weight:500;color:${vc}">${op.vsCdi>=0?'+':''}${fmt(op.vsCdi)}</td></tr>`;
+    return`<tr class="${hl?'hl':''}">
+      <td>${op.name}</td>
+      <td style="color:var(--text2)">${op.admin}</td>
+      <td style="color:var(--text2)">${op.tipo}</td>
+      <td>${fmt(op.credito)}</td>
+      <td>${fmt(op.inv)}</td>
+      <td style="font-weight:500;color:${op.lucro>0?'#15803D':'#B91C1C'}">${fmt(op.lucro)}</td>
+      <td style="font-weight:500">${fmtP(op.roi)}</td>
+      <td style="font-weight:500;color:${op.roiAA>=15?'#15803D':op.roiAA>=0?'#B45309':'#B91C1C'}">${fmtP(op.roiAA)}</td>
+      <td style="font-weight:500;color:${vc}">${op.vsCdi>=0?'+':''}${fmt(op.vsCdi)}</td>
+      <td style="color:var(--text2);font-size:11px">${op.modo}</td>
+    </tr>`;
   }).join('');
 }
 
-// ── PDF — leitura via Claude API ─────────────────────────
+// ── PDF ───────────────────────────────────────────────────
 const zone=g('uploadZone'),inp=g('pdfInput');
 zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('dragover')});
 zone.addEventListener('dragleave',()=>zone.classList.remove('dragover'));
-zone.addEventListener('drop',e=>{
-  e.preventDefault();zone.classList.remove('dragover');
-  const f=e.dataTransfer.files[0];
-  if(f&&f.type==='application/pdf') carregarPDF(f);
-});
-inp.addEventListener('change',()=>{if(inp.files[0]) carregarPDF(inp.files[0]);});
+zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('dragover');const f=e.dataTransfer.files[0];if(f&&f.type==='application/pdf')carregarPDF(f);});
+inp.addEventListener('change',()=>{if(inp.files[0])carregarPDF(inp.files[0]);});
 
 function carregarPDF(file){
   g('parsingOverlay').classList.add('on');
   g('uploadStatus').textContent='Lendo...';
   zone.classList.add('loaded');
-
-  // Carregar pdf.js dinamicamente — igual ao teste de diagnóstico que funcionou
   if(typeof pdfjsLib==='undefined'){
     const s=document.createElement('script');
     s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-    s.onload=()=>{
-      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      lerPDF(file);
-    };
-    s.onerror=()=>erroUpload(file.name,'pdf.js não carregou — verifique sua conexão');
+    s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';lerPDF(file);};
+    s.onerror=()=>erroUpload(file.name,'pdf.js não carregou');
     document.head.appendChild(s);
-  } else {
-    lerPDF(file);
-  }
+  } else { lerPDF(file); }
 }
 
 async function lerPDF(file){
@@ -598,17 +761,15 @@ async function lerPDF(file){
       text+=content.items.map(s=>s.str).join(' ')+'\n';
     }
     parseExtrato(text,file.name);
-  }catch(e){
-    erroUpload(file.name,e.message);
-  }
+  }catch(e){erroUpload(file.name,e.message);}
   g('parsingOverlay').classList.remove('on');
 }
 
 function erroUpload(fname,msg){
   g('parsingOverlay').classList.remove('on');
   g('uploadStatus').textContent=fname+' — preencha os campos manualmente';
-  showNota('ℹ️ Não foi possível ler o PDF automaticamente. Preencha os campos manualmente.<br><small style="color:var(--text3)">'+msg+'</small>','warn');
-  pdfDone=true; updateSteps();
+  showNota('ℹ️ Preencha os campos manualmente com os dados do extrato.<br><small style="color:var(--text3)">'+msg+'</small>','warn');
+  pdfDone=true;updateSteps();
 }
 
 // ── PARSE ─────────────────────────────────────────────────
@@ -620,62 +781,57 @@ function parseBRL(s){
 }
 
 function parseExtrato(text,fname){
-  // Normalizar: colapsar espaços múltiplos em cada linha, preservar quebras
-  const t=text.split('\n').map(l=>l.replace(/[ \t]+/g,' ').trim()).join('\n')
-    .replace(/R\$\s+/g,'R$');
-
+  const t=text.split('\n').map(l=>l.replace(/[ \t]+/g,' ').trim()).join('\n').replace(/R\$\s+/g,'R$');
   const found={};
 
-  // CRÉDITO — "Valor Crédito: 91,482.37" ou "Valor Crédito: R$323.416,17"
+  // CRÉDITO
   let m=t.match(/Valor\s+Cr[eé]dito[:\s]+R?\$?\s*(\d[\d.,]+\d)/i);
   if(m) found.credito=parseBRL(m[1]);
 
-  // PARCELA — "Valor Contrib. Mensal: 1,238.12" ou "R$3.703,11"
+  // PARCELA
   m=t.match(/Valor\s+Contrib[^:\n]*:\s*R?\$?\s*(\d[\d.,]+\d)/i);
   if(m) found.parcela=parseBRL(m[1]);
 
-  // SALDO — maior TOTAL com exatamente 2 casas decimais (filtra percentuais)
+  // SALDO — maior TOTAL com exatamente 2 casas decimais
   const tots=[...t.matchAll(/\bTOTAL\b[^:\n]*?R?\$?\s*(\d{1,3}(?:[.,]\d{3})*[.,]\d{2})\b/gi)];
   if(tots.length){
     let best=0;
     for(const x of tots){const v=parseBRL(x[1]);if(v>best)best=v;}
     if(best>100) found.saldo=best;
   }
-  // Fallback: Ideal Devido% × crédito (Ademicon — página 2 é imagem)
+  // Fallback saldo: Ideal Devido% × crédito
   if(!found.saldo && found.credito){
     m=t.match(/Ideal\s+Devido[:\s]+([\d,]+)\s*%/i);
-    if(m){
-      const pct=parseFloat(m[1].replace(',','.'));
-      if(pct>0&&pct<100){
-        found.saldo=Math.round(found.credito*(pct/100)*100)/100;
-        found.saldoNote=true;
-      }
-    }
+    if(m){const pct=parseFloat(m[1].replace(',','.'));if(pct>0&&pct<100){found.saldo=Math.round(found.credito*(pct/100)*100)/100;found.saldoEst=true;}}
   }
 
+  // PARCELAS RESTANTES — "Qtde Total: 62" ou "Qtde Total a Pagar: 38"
+  m=t.match(/(?:Qtde|Quantidade)\s+(?:Total(?:\s+a\s+Pagar)?|Parcelas\s+a\s+Pagar)[:\s]+(\d+)/i);
+  if(m) found.parcRest=parseInt(m[1]);
+  // Fallback: "Faltam 147 Parcelas"
+  if(!found.parcRest){m=t.match(/Falt(?:am|ar[ão]+)\s+(\d+)\s+Parcelas/i);if(m)found.parcRest=parseInt(m[1]);}
+  // Fallback: "38.00 Qtde Furo"
+  if(!found.parcRest){m=t.match(/Qtde\s+Total[:\s]+([\d.]+)/i);if(m)found.parcRest=parseInt(m[1]);}
+
   // ADMINISTRADORA
-  m=t.match(/((?:DISAL|ADEMICON|[A-ZÁÉÍÓÚÇ][A-ZÁÉÍÓÚÇ ]{3,35})\s+(?:ADMINISTRADORA|CONSORCIOS|CONSÓRCIOS)[^,\n]{0,30})/i);
+  m=t.match(/((?:DISAL|ADEMICON|CAIXA|[A-ZÁÉÍÓÚÇ][A-ZÁÉÍÓÚÇ ]{3,35})\s+(?:ADMINISTRADORA|CONSORCIOS|CONSÓRCIOS|ECONÔMICA)[^,\n]{0,30})/i);
   if(m){
     metaAdmin=m[1].replace(/\s+Extrato.*/i,'').replace(/\s+\d{2}[\/]\d{2}.*/,'').trim().substring(0,50);
-    g('f_admin').value=metaAdmin; g('f_admin').classList.add('af');
+    g('f_admin').value=metaAdmin;g('f_admin').classList.add('af');
   }
 
   // TIPO
   const tipoMap={AUTOMOVEL:'Automóvel',AU:'Automóvel',IMOVEL:'Imóvel',IM:'Imóvel',
     MOTOCICLETA:'Motocicleta',MOTO:'Motocicleta',CAMINHAO:'Caminhão',
-    TRATC:'Trator/Agrícola',TRATOR:'Trator/Agrícola',
-    AGRIC:'Maquinário Agrícola',SERVICO:'Serviço'};
+    TRATC:'Trator/Agrícola',TRATOR:'Trator/Agrícola',AGRIC:'Maquinário Agrícola',SERVICO:'Serviço'};
   let tipoRaw='';
-  m=t.match(/Produto[:\s]+([A-Z]{2,})\s+([A-Z]{3,})/i); if(m) tipoRaw=m[2].toUpperCase();
-  if(!tipoRaw){m=t.match(/SubProduto[:\s]+([A-Z0-9]{2,15})/i);if(m) tipoRaw=m[1].toUpperCase();}
-  if(!tipoRaw){m=t.match(/\b(AUTOMOVEL|AUTOMÓVEL|IMOVEL|IMÓVEL|MOTOCICLETA|CAMINHAO|TRATC|TRATOR|SERVICO)\b/i);if(m) tipoRaw=m[1].toUpperCase();}
+  m=t.match(/Produto[:\s]+([A-Z]{2,})\s+([A-Z]{3,})/i);if(m)tipoRaw=m[2].toUpperCase();
+  if(!tipoRaw){m=t.match(/SubProduto[:\s]+([A-Z0-9]{2,15})/i);if(m)tipoRaw=m[1].toUpperCase();}
+  if(!tipoRaw){m=t.match(/\b(AUTOMOVEL|AUTOMÓVEL|IMOVEL|IMÓVEL|MOTOCICLETA|CAMINHAO|TRATC|TRATOR|SERVICO)\b/i);if(m)tipoRaw=m[1].toUpperCase();}
   if(tipoRaw){
-    for(const[k,v]of Object.entries(tipoMap)){
-      if(tipoRaw.replace(/[ÁÉÍÓÚÇ]/g,c=>({Á:'A',É:'E',Í:'I',Ó:'O',Ú:'U',Ç:'C'}[c]||c)).startsWith(k)){metaTipo=v;break;}
-    }
-    if(!metaTipo) metaTipo=tipoRaw;
-    const sel=g('f_tipo');
-    for(let i=0;i<sel.options.length;i++){if(sel.options[i].value===metaTipo){sel.selectedIndex=i;break;}}
+    for(const[k,v]of Object.entries(tipoMap)){if(tipoRaw.startsWith(k)){metaTipo=v;break;}}
+    if(!metaTipo)metaTipo=tipoRaw;
+    const sel=g('f_tipo');for(let i=0;i<sel.options.length;i++){if(sel.options[i].value===metaTipo){sel.selectedIndex=i;break;}}
   }
 
   // SITUAÇÃO
@@ -687,32 +843,32 @@ function parseExtrato(text,fname){
   if(found.credito){setF('f_credito',found.credito);filled++;}
   if(found.saldo)  {setF('f_saldo',  found.saldo);  filled++;}
   if(found.parcela){setF('f_parcela',found.parcela);filled++;}
+  if(found.parcRest){g('f_parc_rest').value=found.parcRest;g('f_parc_rest').classList.add('af');filled++;}
 
   g('uploadStatus').textContent=fname+' — '+filled+' campo(s) extraído(s)'+(metaAdmin?' · '+metaAdmin:'');
   pdfDone=true;
 
   if(/EXCLU|CANCEL|INADIMP/i.test(sit)){
-    showNota('⚠️ Situação: <strong>"'+sit+'"</strong>. Verifique com a administradora antes de negociar.','warn');
-  } else if(found.saldoNote){
-    showNota('⚠️ Saldo estimado via percentual do extrato — confirme o valor real com a administradora.','warn');
+    showNota('⚠️ Situação da cota: <strong>"'+sit+'"</strong>. Verifique com a administradora antes de negociar.','warn');
+  } else if(found.saldoEst){
+    showNota('⚠️ Saldo estimado via percentual do extrato — confirme o valor exato com a administradora.','warn');
   }
 
-  if(filled>0) calc();
+  validarLance();
+  calc();
   updateSteps();
 }
 
-function setF(id,v){
-  const el=g(id); el.value=v.toFixed(2); el.classList.add('af');
-}
+function setF(id,v){const el=g(id);el.value=v.toFixed(2);el.classList.add('af');}
 
 function showNota(html,cls=''){
-  const n=g('nota_info'); n.style.display='block';
-  n.className='note'+(cls?' '+cls:''); n.innerHTML=html;
+  const n=g('nota_info');n.style.display='block';
+  n.className='note'+(cls?' '+cls:'');n.innerHTML=html;
 }
 
-// ── STEPS ────────────────────────────────────────────────
+// ── STEPS ─────────────────────────────────────────────────
 function updateSteps(){
-  const hasPdf=pdfDone, hasRes=lastC&&lastC.lucro!==undefined;
+  const hasPdf=pdfDone,hasRes=lastC&&lastC.lucro!==undefined;
   g('step1').className='gs '+(hasPdf?'done':'active');
   g('dot1').textContent=hasPdf?'✓':'1';
   g('lbl1').style.color=hasPdf?'var(--pos)':'var(--info)';
@@ -720,24 +876,28 @@ function updateSteps(){
   if(hasPdf){
     g('step2').className='gs active';
     g('dot2').style.cssText='background:#EFF6FF;border-color:var(--info);color:var(--info)';
-    g('lbl2').style.color='var(--info)'; g('div2_lbl').style.color='var(--info)';
+    g('lbl2').style.color='var(--info)';g('div2_lbl').style.color='var(--info)';
   }
   if(hasRes){
-    g('step3').className='gs done'; g('dot3').textContent='✓';
-    g('lbl3').style.color='var(--pos)'; g('div3_lbl').style.color='var(--pos)';
+    g('step3').className='gs done';g('dot3').textContent='✓';
+    g('lbl3').style.color='var(--pos)';g('div3_lbl').style.color='var(--pos)';
   }
 }
 
-// ── COPY ─────────────────────────────────────────────────
+// ── COPY ──────────────────────────────────────────────────
 function buildCopy(){
   const c=lastC;
   if(!c.credito) return '— preencha os campos para gerar o resumo —';
   const emoji=c.roiAA>=15?'🟢':c.roiAA>=0?'🟡':'🔴';
   const admin=metaAdmin||g('f_admin').value||'—';
-  const tipo =metaTipo ||g('f_tipo').value ||'—';
+  const tipo=metaTipo||g('f_tipo').value||'—';
   const vsT=c.vsCdi>=0?`+${fmt(c.vsCdi)} acima do CDI`:`${fmt(c.vsCdi)} abaixo do CDI`;
-  const mStr=c.meses===6?'180 dias':c.meses+' meses';
-  return`*📋 Oportunidade — Easy Consórcio*
+  const mStr=c.meses+' meses ('+c.meses*30+' dias)';
+  const modoStr=c.modo==='parcela'
+    ?`Reduzir Parcela: ${fmt(c.parcela)}/mês → ${fmt(c.parcNova)}/mês`
+    :'Reduzir Prazo';
+
+  return `*📋 Oportunidade — Easy Consórcio*
 
 *Dados da cota*
 • Administradora: ${admin}
@@ -748,10 +908,11 @@ function buildCopy(){
 • Prazo até resgate: ${mStr}
 
 *Estrutura de lance*
-• Lance total: ${c.lt}% (${fmt(c.vLance)})
+• Lance total: ${c.lt}% (${fmt(c.vLT)})
 • Lance embutido: ${c.le}% (${fmt(c.vEmb)})
 • Lance livre: ${c.ll}% (${fmt(c.vLiv)})
 • Entrada/compra da cota: ${fmt(c.entrada)}
+• Estratégia: ${modoStr}
 
 *Resultados*
 • Total investido: ${fmt(c.inv)}
@@ -764,38 +925,35 @@ function buildCopy(){
 • Diferença: ${vsT}
 
 _Índice de correção: ${fmtP(c.idx)} a.a._
-_Cálculo considerando quitação + resgate ${mStr}_`;
+_Cálculo: quitação + resgate em ${mStr}_`;
 }
 
 function toggleCopy(){
   const p=g('copyPanel');
-  if(!p.classList.contains('open')) g('copyText').textContent=buildCopy();
+  if(!p.classList.contains('open'))g('copyText').textContent=buildCopy();
   p.classList.toggle('open');
 }
 
 function doCopy(){
   const text=g('copyText').textContent;
   navigator.clipboard.writeText(text).then(showToast).catch(()=>{
-    const ta=document.createElement('textarea');
-    ta.value=text; document.body.appendChild(ta); ta.select();
-    document.execCommand('copy'); document.body.removeChild(ta); showToast();
+    const ta=document.createElement('textarea');ta.value=text;
+    document.body.appendChild(ta);ta.select();
+    document.execCommand('copy');document.body.removeChild(ta);showToast();
   });
 }
 
 function showToast(){
-  const t=g('copyToast'); t.classList.add('show');
+  const t=g('copyToast');t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'),2500);
 }
 
-// ── INIT ─────────────────────────────────────────────────
+// ── LISTENERS ─────────────────────────────────────────────
 document.querySelectorAll('input:not([readonly])').forEach(el=>{
-  if(el.id!=='f_cdi2') el.addEventListener('input',()=>{
-    if(el.id==='f_cdi') g('f_cdi2').value=el.value;
-    calc(); updateSteps();
-  });
+  if(['f_lt','f_le'].includes(el.id)) return; // handled by validarLance
+  if(el.id==='f_cdi2') return;
+  el.addEventListener('input',()=>calc());
 });
-
-updateSteps();
 </script>
 </body>
 </html>
