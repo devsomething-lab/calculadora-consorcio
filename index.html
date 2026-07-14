@@ -289,24 +289,24 @@ tr.hl td{background:#F0FDF4}
       </div>
       <div class="field">
         <label>Entrada / Compra da cota (R$)</label>
-        <input autocomplete="off" type="number" id="f_entrada" step="0.01" placeholder="ex: 16.000,00">
+        <input autocomplete="off" type="text" inputmode="numeric" id="f_entrada" placeholder="R$ 0,00" class="brl-input">
       </div>
     </div>
     <!-- Linha 2: Crédito, Saldo, Parcela, Parcelas restantes -->
     <div class="g4 mb12">
       <div class="field">
         <label>Crédito (R$)</label>
-        <input autocomplete="off" type="number" id="f_credito" step="0.01" placeholder="ex: 536.628,85">
+        <input autocomplete="off" type="text" inputmode="numeric" id="f_credito" placeholder="R$ 0,00" class="brl-input">
         <span class="hint">do extrato</span>
       </div>
       <div class="field">
         <label>Saldo devedor (R$)</label>
-        <input autocomplete="off" type="number" id="f_saldo" step="0.01" placeholder="ex: 459.580,50">
+        <input autocomplete="off" type="text" inputmode="numeric" id="f_saldo" placeholder="R$ 0,00" class="brl-input">
         <span class="hint">total futuro a pagar</span>
       </div>
       <div class="field">
         <label>Parcela atual (R$)</label>
-        <input autocomplete="off" type="number" id="f_parcela" step="0.01" placeholder="ex: 3.125,86">
+        <input autocomplete="off" type="text" inputmode="numeric" id="f_parcela" placeholder="R$ 0,00" class="brl-input">
       </div>
       <div class="field">
         <label>Parcelas restantes</label>
@@ -483,9 +483,38 @@ const fmt=v=>'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,max
 const fmtP=v=>Number(v).toFixed(2).replace('.',',')+' %';
 
 let ops=[],opN=0,pdfDone=false,lastC={},metaAdmin='',metaTipo='';
-let modoReducao='prazo'; // 'prazo' ou 'parcela'
+let modoReducao='prazo';
 
-// ── NOVO CÁLCULO ─────────────────────────────────────────
+// ── MÁSCARA BRL ───────────────────────────────────────────
+function applyBRLMask(el){
+  let digits=el.value.replace(/\D/g,'').replace(/^0+/,'');
+  if(!digits){el.value='';return;}
+  while(digits.length<3) digits='0'+digits;
+  const cents=digits.slice(-2);
+  let reais=digits.slice(0,-2);
+  reais=reais.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  el.value='R$ '+reais+','+cents;
+}
+
+function getBRL(el){
+  if(!el) return 0;
+  const s=el.value.replace(/[R$\s.]/g,'').replace(',','.');
+  return parseFloat(s)||0;
+}
+
+function initBRLInputs(){
+  document.querySelectorAll('.brl-input').forEach(el=>{
+    el.addEventListener('keydown',e=>{
+      const ctrl=e.ctrlKey||e.metaKey;
+      if(ctrl) return; // permite Ctrl+A/C/V/X
+      const allowed=[8,9,35,36,37,38,39,40,46]; // backspace, tab, end, home, arrows, delete
+      if(allowed.includes(e.keyCode)) return;
+      if(e.key<'0'||e.key>'9') e.preventDefault();
+    });
+    el.addEventListener('input',()=>{applyBRLMask(el);calc();});
+    el.addEventListener('focus',()=>setTimeout(()=>el.select(),10));
+  });
+}
 function novoCalculo(){
   if(!confirm('Limpar todos os dados e iniciar um novo cálculo?')) return;
   sessionStorage.setItem('clearOnLoad','1');
@@ -494,9 +523,13 @@ function novoCalculo(){
 window.addEventListener('load',()=>{
   if(sessionStorage.getItem('clearOnLoad')==='1'){
     sessionStorage.removeItem('clearOnLoad');
-    document.querySelectorAll('input:not([readonly])').forEach(el=>{el.value=el.defaultValue||'';el.classList.remove('af','warn-field');});
+    document.querySelectorAll('input:not([readonly])').forEach(el=>{
+      el.value=el.defaultValue||'';
+      el.classList.remove('af','warn-field');
+    });
     document.querySelectorAll('select').forEach(el=>el.selectedIndex=0);
   }
+  initBRLInputs();
   calc();
 });
 
@@ -522,7 +555,7 @@ function setModo(m){
 
 // ── VALIDAÇÃO LANCE EMBUTIDO (teto 50%) ──────────────────
 function validarLance(){
-  const credito=parseFloat(g('f_credito').value)||0;
+  const credito=getBRL(g('f_credito'));
   const lt=parseFloat(g('f_lt').value)||0;
   let le=parseFloat(g('f_le').value)||0;
 
@@ -555,11 +588,11 @@ function validarLance(){
 function cdiPer(cdi,pct,m){return Math.pow(1+(cdi/100)*pct,m/12)-1}
 
 function calc(){
-  const credito    =parseFloat(g('f_credito').value)||0;
-  const saldo      =parseFloat(g('f_saldo').value)||0;
-  const parcela    =parseFloat(g('f_parcela').value)||0;
+  const credito    =getBRL(g('f_credito'));
+  const saldo      =getBRL(g('f_saldo'));
+  const parcela    =getBRL(g('f_parcela'));
   const parcRest   =parseFloat(g('f_parc_rest').value)||0;
-  const entrada    =parseFloat(g('f_entrada').value)||0;
+  const entrada    =getBRL(g('f_entrada'));
   const meses      =parseFloat(g('f_meses').value)||0;
   const idx        =parseFloat(g('f_indice').value)||0;
   const lt         =parseFloat(g('f_lt').value)||0;
@@ -859,7 +892,18 @@ function parseExtrato(text,fname){
   updateSteps();
 }
 
-function setF(id,v){const el=g(id);el.value=v.toFixed(2);el.classList.add('af');}
+function setF(id,v){
+  const el=g(id);
+  if(el.classList.contains('brl-input')){
+    // Set via digits then apply mask
+    const cents=Math.round(v*100).toString();
+    el.value=cents;
+    applyBRLMask(el);
+  } else {
+    el.value=v.toFixed(2);
+  }
+  el.classList.add('af');
+}
 
 function showNota(html,cls=''){
   const n=g('nota_info');n.style.display='block';
@@ -950,10 +994,14 @@ function showToast(){
 
 // ── LISTENERS ─────────────────────────────────────────────
 document.querySelectorAll('input:not([readonly])').forEach(el=>{
-  if(['f_lt','f_le'].includes(el.id)) return; // handled by validarLance
+  if(['f_lt','f_le'].includes(el.id)) return;
   if(el.id==='f_cdi2') return;
+  if(el.classList.contains('brl-input')) return; // handled by initBRLInputs
   el.addEventListener('input',()=>calc());
 });
+
+initBRLInputs();
+calc();
 </script>
 </body>
 </html>
