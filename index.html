@@ -332,8 +332,17 @@ tr.hl td{background:#F0FDF4}
         <span class="hint">Selic atual</span>
       </div>
     </div>
-    <!-- Linha 4: Lance total, Lance embutido (com teto), Lance livre -->
-    <div class="g3 mb12">
+    <!-- Linha 4: Tipo de contemplação + campos -->
+    <div class="field mb12">
+      <label>Forma de contemplação</label>
+      <div class="toggle-group" style="margin-top:4px">
+        <button class="toggle-btn active" id="btn_livre" onclick="setTipoLance('livre')">🔓 Lance Livre</button>
+        <button class="toggle-btn" id="btn_fixo" onclick="setTipoLance('fixo')">🔒 Lance Fixo</button>
+        <button class="toggle-btn" id="btn_sorteio" onclick="setTipoLance('sorteio')">🎲 Sorteio</button>
+      </div>
+      <span class="hint" id="tipo_lance_hint" style="margin-top:4px">Lance Livre: % calculado sobre o crédito. Teto embutido: 50% do crédito.</span>
+    </div>
+    <div class="g3 mb12" id="campos_lance_livre">
       <div class="field">
         <label>Lance total (%)</label>
         <input autocomplete="off" type="number" id="f_lt" value="30" step="0.5" oninput="validarLance()">
@@ -351,9 +360,27 @@ tr.hl td{background:#F0FDF4}
         <span class="hint">recurso próprio — calculado</span>
       </div>
     </div>
-    <!-- Linha 5: Estratégia de redução -->
+    <div class="g2 mb12" id="campos_lance_fixo" style="display:none">
+      <div class="field">
+        <label>Lance fixo (%)</label>
+        <input autocomplete="off" type="number" id="f_lf" value="20" step="0.5" oninput="validarLance()">
+        <span class="hint" id="lf_hint">% do saldo devedor — 100% embutido</span>
+      </div>
+      <div class="field">
+        <label>Valor do lance fixo (R$)</label>
+        <input autocomplete="off" type="text" id="f_lf_val" readonly style="background:var(--bg);color:var(--text2);cursor:default;font-size:14px;font-family:inherit;padding:9px 11px;border-radius:var(--rs);border:1px solid var(--border);width:100%">
+        <span class="hint">100% embutido — sem desembolso</span>
+      </div>
+    </div>
+    <!-- Sorteio: sem campos de lance -->
+    <div id="campos_sorteio" style="display:none">
+      <div class="note pos" style="margin-bottom:12px">
+        🎲 <strong>Sorteio</strong> — contemplação sem lance. O crédito é recebido integralmente, sem desconto de embutido e sem desembolso de recurso próprio. O saldo devedor permanece inalterado. Custo da operação: entrada (compra da cota) + parcelas pagas no período até o resgate.
+      </div>
+    </div>
+    <!-- Linha 5: Estratégia de redução pós-contemplação -->
     <div class="field">
-      <label>Estratégia pós-lance — atualização do saldo devedor</label>
+      <label>Estratégia pós-contemplação — atualização do saldo devedor</label>
       <div class="toggle-group" style="margin-top:4px">
         <button class="toggle-btn" id="btn_parcela" onclick="setModo('parcela')">📉 Reduzir Parcela</button>
         <button class="toggle-btn active" id="btn_prazo" onclick="setModo('prazo')">⏱ Reduzir Prazo</button>
@@ -484,6 +511,25 @@ const fmtP=v=>Number(v).toFixed(2).replace('.',',')+' %';
 
 let ops=[],opN=0,pdfDone=false,lastC={},metaAdmin='',metaTipo='';
 let modoReducao='prazo';
+let tipoLance='livre'; // 'livre' ou 'fixo'
+
+// ── TIPO DE LANCE ─────────────────────────────────────────
+function setTipoLance(t){
+  tipoLance=t;
+  g('btn_livre').classList.toggle('active',t==='livre');
+  g('btn_fixo').classList.toggle('active',t==='fixo');
+  g('btn_sorteio').classList.toggle('active',t==='sorteio');
+  g('campos_lance_livre').style.display=t==='livre'?'':'none';
+  g('campos_lance_fixo').style.display=t==='fixo'?'':'none';
+  g('campos_sorteio').style.display=t==='sorteio'?'':'none';
+  const hints={
+    livre:'Lance Livre: % calculado sobre o crédito. Teto embutido: 50% do crédito.',
+    fixo:'Lance Fixo: % calculado sobre o saldo devedor. 100% embutido — sem desembolso.',
+    sorteio:'Sorteio: contemplação sem lance. Crédito integral, saldo devedor inalterado.'
+  };
+  g('tipo_lance_hint').textContent=hints[t]||'';
+  validarLance();
+}
 
 // ── MÁSCARA BRL ───────────────────────────────────────────
 function applyBRLMask(el){
@@ -553,34 +599,38 @@ function setModo(m){
   calc();
 }
 
-// ── VALIDAÇÃO LANCE EMBUTIDO (teto 50%) ──────────────────
+// ── VALIDAÇÃO LANCE ───────────────────────────────────────
 function validarLance(){
   const credito=getBRL(g('f_credito'));
-  const lt=parseFloat(g('f_lt').value)||0;
-  let le=parseFloat(g('f_le').value)||0;
+  const saldo  =getBRL(g('f_saldo'));
 
-  const teto=50; // máximo 50% do crédito
-  const badge=g('teto_badge'),hint=g('teto_hint'),warn=g('teto_warn'),inp=g('f_le');
+  if(tipoLance==='livre'){
+    const lt=parseFloat(g('f_lt').value)||0;
+    let le=parseFloat(g('f_le').value)||0;
+    const teto=50;
+    const badge=g('teto_badge'),hint=g('teto_hint'),warn=g('teto_warn'),inp=g('f_le');
+    if(le>teto){
+      le=teto; g('f_le').value=teto;
+      inp.classList.add('warn-field'); badge.style.display='inline';
+      warn.style.display='block';
+      warn.textContent=credito>0?'Limitado a 50% do crédito = '+fmt(credito*0.5):'Lance embutido máx 50% do crédito';
+      hint.style.display='none';
+    } else {
+      inp.classList.remove('warn-field'); badge.style.display='none';
+      warn.style.display='none'; hint.style.display='block';
+    }
+    const ll=Math.max(0,lt-le);
+    g('f_ll').value=ll.toFixed(1);
 
-  if(le>teto){
-    le=teto;
-    g('f_le').value=teto;
-    inp.classList.add('warn-field');
-    badge.style.display='inline';
-    warn.style.display='block';
-    warn.textContent=credito>0
-      ?'Limitado a 50% do crédito = '+fmt(credito*0.5)
-      :'Lance embutido limitado a 50% do crédito pela administradora';
-    hint.style.display='none';
   } else {
-    inp.classList.remove('warn-field');
-    badge.style.display='none';
-    warn.style.display='none';
-    hint.style.display='block';
+    // Lance fixo: base = saldo devedor, 100% embutido, zero desembolso
+    const lf =parseFloat(g('f_lf').value)||0;
+    const vLF=saldo*(lf/100);
+    g('f_lf_val').value=fmt(vLF);
+    g('lf_hint').textContent=saldo>0
+      ?lf+'% de '+fmt(saldo)+' = '+fmt(vLF)+' — 100% embutido'
+      :'% do saldo devedor — 100% embutido';
   }
-
-  const ll=Math.max(0,lt-le);
-  g('f_ll').value=ll.toFixed(1);
   calc();
 }
 
@@ -595,48 +645,47 @@ function calc(){
   const entrada    =getBRL(g('f_entrada'));
   const meses      =parseFloat(g('f_meses').value)||0;
   const idx        =parseFloat(g('f_indice').value)||0;
-  const lt         =parseFloat(g('f_lt').value)||0;
-  const le         =Math.min(parseFloat(g('f_le').value)||0, 50);
-  const ll         =Math.max(0,lt-le);
   const cdi        =parseFloat(g('f_cdi').value)||0;
 
-  g('f_ll').value=ll.toFixed(1);
+  // ── VALORES DE LANCE (depende do tipo) ───────────────────
+  let vLT, vEmb, vLiv, lt, le, ll;
 
-  // ── LÓGICA CORRIGIDA ─────────────────────────────────────
-  // Lance em R$ sempre calculado sobre o crédito
-  const vLT  =credito*(lt/100);   // lance total R$
-  const vEmb =credito*(le/100);   // lance embutido R$
-  const vLiv =credito*(ll/100);   // lance livre R$ (recurso próprio)
+  if(tipoLance==='livre'){
+    lt  =parseFloat(g('f_lt').value)||0;
+    le  =Math.min(parseFloat(g('f_le').value)||0, 50);
+    ll  =Math.max(0,lt-le);
+    g('f_ll').value=ll.toFixed(1);
+    vLT =credito*(lt/100);
+    vEmb=credito*(le/100);
+    vLiv=credito*(ll/100);
+  } else if(tipoLance==='fixo'){
+    // Lance fixo: base = saldo devedor, 100% embutido, zero desembolso
+    const lf =parseFloat(g('f_lf').value)||0;
+    vLT =saldo*(lf/100);
+    vEmb=vLT;
+    vLiv=0;
+    lt=lf; le=100; ll=0;
+  } else if(tipoLance==='sorteio'){
+    // Sorteio: sem lance, crédito integral, saldo inalterado
+    vLT =0; vEmb=0; vLiv=0;
+    lt=0; le=0; ll=0;
+  }
 
-  // Crédito líquido = crédito - embutido (o que você recebe)
+  // ── LÓGICA COMUM ─────────────────────────────────────────
   const cLiq =credito-vEmb;
-
-  // Saldo pós lance = saldo - lance TOTAL (embutido + livre abate tudo)
   const sPos =Math.max(0, saldo-vLT);
 
-  // Parcela no período pós-contemplação (depende do modo)
   let parcNova=parcela;
   if(modoReducao==='parcela' && parcRest>0 && sPos>0){
     parcNova=sPos/parcRest;
   }
 
-  // Custo de carregamento no período até resgate
   const parcTot=parcNova*meses;
-
-  // Correção do crédito líquido pelo índice
   const idxP =Math.pow(1+idx/100,meses/12)-1;
   const cCor =cLiq*(1+idxP);
-
-  // Saldo a quitar no resgate
   const sQuit=Math.max(0, sPos-parcTot);
-
-  // Valor líquido recebido no resgate
   const resg =cCor-sQuit;
-
-  // Total investido (desembolso real)
   const inv  =entrada+vLiv+parcTot;
-
-  // Resultado
   const lucro=resg-inv;
   const roi  =inv>0?(lucro/inv)*100:0;
   const roiAA=meses>0?(Math.pow(1+roi/100,12/meses)-1)*100:0;
@@ -656,11 +705,14 @@ function calc(){
   const nota=g('nota_info');
   if(credito>0){
     nota.style.display='block';
+    const baseStr=tipoLance==='livre'
+      ?'Lance total calculado sobre o crédito ('+fmt(credito)+').'
+      :'Lance fixo calculado sobre o saldo devedor ('+fmt(saldo)+').';
+    const modoStr=modoReducao==='parcela'&&parcRest>0
+      ?' Parcela reduzida para '+fmt(parcNova)+'/mês.'
+      :' Parcela original mantida, prazo reduzido.';
     nota.className='note pos';
-    nota.innerHTML='<strong>Saldo pós lance</strong> calculado como: Saldo devedor − Lance total (embutido + livre). '
-      +(modoReducao==='parcela' && parcRest>0
-        ?'Parcela reduzida para '+fmt(parcNova)+'/mês ('+parcRest+' parcelas × nova parcela).'
-        :'Parcela original mantida, prazo reduzido.');
+    nota.innerHTML='<strong>Saldo pós lance</strong> = saldo − lance total ('+fmt(vLT)+'). '+baseStr+modoStr;
   }
 
   // ── INTERMEDIÁRIOS ────────────────────────────────────────
@@ -718,7 +770,7 @@ function calc(){
     vLT,vEmb,vLiv,cLiq,sPos,parcNova,parcTot,
     inv,resg,lucro,roi,roiAA,cdi,
     lucro100:inv*(c100/100),vsCdi:lucro-inv*(c100/100),
-    modo:modoReducao};
+    modo:modoReducao,tipoLance};
 
   updateSteps();
 }
@@ -734,7 +786,7 @@ function addOp(){
     credito:c.credito,inv:c.inv,lucro:c.lucro,
     roi:c.roi,roiAA:c.roiAA,
     vsCdi:c.lucro-c.inv*(c100/100),
-    modo:c.modo==='parcela'?'↓ Parcela':'↓ Prazo'
+    modo:(c.modo==='parcela'?'↓ Parcela':'↓ Prazo')+' · '+(c.tipoLance==='fixo'?'Fixo':c.tipoLance==='sorteio'?'Sorteio':'Livre')
   });
   renderOps();
 }
@@ -941,6 +993,13 @@ function buildCopy(){
     ?`Reduzir Parcela: ${fmt(c.parcela)}/mês → ${fmt(c.parcNova)}/mês`
     :'Reduzir Prazo';
 
+  const tipoLanceStr=c.tipoLance==='fixo'?'Lance Fixo':c.tipoLance==='sorteio'?'Sorteio':'Lance Livre';
+  const lanceDetalhe=c.tipoLance==='fixo'
+    ?`• Lance fixo: ${c.lt}% do saldo devedor (${fmt(c.vLT)})\n• 100% embutido — sem desembolso`
+    :c.tipoLance==='sorteio'
+    ?`• Contemplação via sorteio — sem lance\n• Crédito integral recebido, saldo devedor inalterado`
+    :`• Lance total: ${c.lt}% (${fmt(c.vLT)})\n• Lance embutido: ${c.le}% (${fmt(c.vEmb)})\n• Lance livre: ${c.ll}% (${fmt(c.vLiv)})`;
+
   return `*📋 Oportunidade — Easy Consórcio*
 
 *Dados da cota*
@@ -951,10 +1010,8 @@ function buildCopy(){
 • Parcela atual: ${fmt(c.parcela)}/mês
 • Prazo até resgate: ${mStr}
 
-*Estrutura de lance*
-• Lance total: ${c.lt}% (${fmt(c.vLT)})
-• Lance embutido: ${c.le}% (${fmt(c.vEmb)})
-• Lance livre: ${c.ll}% (${fmt(c.vLiv)})
+*Estrutura de lance (${tipoLanceStr})*
+${lanceDetalhe}
 • Entrada/compra da cota: ${fmt(c.entrada)}
 • Estratégia: ${modoStr}
 
