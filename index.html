@@ -314,12 +314,17 @@ tr.hl td{background:#F0FDF4}
         <span class="hint">do extrato</span>
       </div>
     </div>
-    <!-- Linha 3: Meses, Índice, CDI -->
-    <div class="g3 mb12">
+    <!-- Linha 3: Meses pré, Meses pós, Índice, CDI -->
+    <div class="g4 mb12">
+      <div class="field">
+        <label>Meses até contemplação</label>
+        <input autocomplete="off" type="number" id="f_meses_pre" value="0" min="0" max="120">
+        <span class="hint">parcelas pagas antes do lance</span>
+      </div>
       <div class="field">
         <label>Meses até resgate</label>
         <input autocomplete="off" type="number" id="f_meses" value="6" min="1" max="120">
-        <span class="hint">prazo pós-contemplação</span>
+        <span class="hint">prazo pós-contemplação (180 dias = 6)</span>
       </div>
       <div class="field">
         <label>Índice de correção anual (%)</label>
@@ -415,7 +420,7 @@ tr.hl td{background:#F0FDF4}
 
 <!-- KPIs -->
 <div class="kpis">
-  <div class="kpi info" id="kpi_inv"><div class="kpi-lbl">Total investido</div><div class="kpi-val" id="k_inv">—</div><div class="kpi-sub">entrada + lance livre + parcelas</div></div>
+  <div class="kpi info" id="kpi_inv"><div class="kpi-lbl">Total investido</div><div class="kpi-val" id="k_inv">—</div><div class="kpi-sub">entrada + parc.pré + lance livre + parc.pós</div></div>
   <div class="kpi info" id="kpi_res"><div class="kpi-lbl">Crédito líquido resgate</div><div class="kpi-val" id="k_res">—</div><div class="kpi-sub">crédito corrigido − saldo</div></div>
   <div class="kpi" id="kpi_luc"><div class="kpi-lbl">Lucro estimado</div><div class="kpi-val" id="k_luc">—</div><div class="kpi-sub">resgate − total investido</div></div>
   <div class="kpi" id="kpi_roi"><div class="kpi-lbl">ROI anualizado</div><div class="kpi-val" id="k_roi">—</div><div class="kpi-sub" id="k_roi_sub">—</div></div>
@@ -435,7 +440,8 @@ tr.hl td{background:#F0FDF4}
       <div class="ci highlight"><div class="ci-lbl">Crédito líquido</div><div class="ci-val" id="c_cliq">—</div><div class="ci-fml">crédito − embutido</div></div>
       <div class="ci highlight"><div class="ci-lbl">Saldo pós lance</div><div class="ci-val" id="c_spos">—</div><div class="ci-fml">saldo − lance total R$</div></div>
       <div class="ci"><div class="ci-lbl">Parcela no período</div><div class="ci-val" id="c_pnova">—</div><div class="ci-fml" id="c_pnova_fml">—</div></div>
-      <div class="ci"><div class="ci-lbl">Parcelas pagas</div><div class="ci-val" id="c_ptot">—</div><div class="ci-fml">parcela × meses</div></div>
+      <div class="ci"><div class="ci-lbl">Parcelas pós</div><div class="ci-val" id="c_ptot">—</div><div class="ci-fml">parcela nova × meses</div></div>
+      <div class="ci"><div class="ci-lbl">Parcelas pré</div><div class="ci-val" id="c_ppre">—</div><div class="ci-fml">parcela × meses pré</div></div>
       <div class="ci"><div class="ci-lbl">Índice período</div><div class="ci-val" id="c_idx">—</div><div class="ci-fml">(1+anual)^(m/12)−1</div></div>
       <div class="ci"><div class="ci-lbl">Crédito corrigido</div><div class="ci-val" id="c_ccor">—</div><div class="ci-fml">crédito liq × (1+idx)</div></div>
       <div class="ci"><div class="ci-lbl">Saldo a quitar</div><div class="ci-val" id="c_squit">—</div><div class="ci-fml">saldo pós − parc. pagas</div></div>
@@ -643,6 +649,7 @@ function calc(){
   const parcela    =getBRL(g('f_parcela'));
   const parcRest   =parseFloat(g('f_parc_rest').value)||0;
   const entrada    =getBRL(g('f_entrada'));
+  const mesesPre   =parseFloat(g('f_meses_pre').value)||0;
   const meses      =parseFloat(g('f_meses').value)||0;
   const idx        =parseFloat(g('f_indice').value)||0;
   const cdi        =parseFloat(g('f_cdi').value)||0;
@@ -659,36 +666,34 @@ function calc(){
     vEmb=credito*(le/100);
     vLiv=credito*(ll/100);
   } else if(tipoLance==='fixo'){
-    // Lance fixo: base = saldo devedor, 100% embutido, zero desembolso
     const lf =parseFloat(g('f_lf').value)||0;
     vLT =saldo*(lf/100);
-    vEmb=vLT;
-    vLiv=0;
+    vEmb=vLT; vLiv=0;
     lt=lf; le=100; ll=0;
   } else if(tipoLance==='sorteio'){
-    // Sorteio: sem lance, crédito integral, saldo inalterado
     vLT =0; vEmb=0; vLiv=0;
     lt=0; le=0; ll=0;
   }
 
   // ── LÓGICA COMUM ─────────────────────────────────────────
-  const cLiq =credito-vEmb;
-  const sPos =Math.max(0, saldo-vLT);
+  const parcPre  = parcela * mesesPre;        // custo pré-contemplação
+  const cLiq     = credito - vEmb;
+  const sPos     = Math.max(0, saldo - vLT);
 
-  let parcNova=parcela;
+  let parcNova = parcela;
   if(modoReducao==='parcela' && parcRest>0 && sPos>0){
-    parcNova=sPos/parcRest;
+    parcNova = sPos / parcRest;
   }
 
-  const parcTot=parcNova*meses;
-  const idxP =Math.pow(1+idx/100,meses/12)-1;
-  const cCor =cLiq*(1+idxP);
-  const sQuit=Math.max(0, sPos-parcTot);
-  const resg =cCor-sQuit;
-  const inv  =entrada+vLiv+parcTot;
-  const lucro=resg-inv;
-  const roi  =inv>0?(lucro/inv)*100:0;
-  const roiAA=meses>0?(Math.pow(1+roi/100,12/meses)-1)*100:0;
+  const parcPos  = parcNova * meses;          // custo pós-contemplação
+  const idxP     = Math.pow(1 + idx/100, meses/12) - 1;
+  const cCor     = cLiq * (1 + idxP);
+  const sQuit    = Math.max(0, sPos - parcPos);
+  const resg     = cCor - sQuit;
+  const inv      = entrada + parcPre + vLiv + parcPos;  // ← inclui pré
+  const lucro    = resg - inv;
+  const roi      = inv > 0 ? (lucro / inv) * 100 : 0;
+  const roiAA    = meses > 0 ? (Math.pow(1 + roi/100, 12/meses) - 1) * 100 : 0;
 
   // ── UI PARCELA BOX ────────────────────────────────────────
   const showBox=modoReducao==='parcela' && parcRest>0 && sPos>0;
@@ -724,7 +729,8 @@ function calc(){
   g('c_pnova').textContent=fmt(parcNova);
   g('c_pnova_fml').textContent=modoReducao==='parcela'&&parcRest>0
     ?'saldo pós ÷ parc.restantes':'parcela original';
-  g('c_ptot').textContent=fmt(parcTot);
+  g('c_ptot').textContent=fmt(parcPos);
+  g('c_ppre').textContent=fmt(parcPre);
   g('c_idx').textContent=fmtP(idxP*100);
   g('c_ccor').textContent=fmt(cCor);
   g('c_squit').textContent=fmt(sQuit);
@@ -766,8 +772,8 @@ function calc(){
   g('bv_cons').textContent=fmtP(roiAA);
 
   const c100=cdiPer(cdi,1.0,meses)*100;
-  lastC={credito,saldo,parcela,parcRest,entrada,meses,idx,lt,le,ll,
-    vLT,vEmb,vLiv,cLiq,sPos,parcNova,parcTot,
+  lastC={credito,saldo,parcela,parcRest,entrada,mesesPre,meses,idx,lt,le,ll,
+    vLT,vEmb,vLiv,cLiq,sPos,parcNova,parcPre,parcPos,
     inv,resg,lucro,roi,roiAA,cdi,
     lucro100:inv*(c100/100),vsCdi:lucro-inv*(c100/100),
     modo:modoReducao,tipoLance};
@@ -1000,6 +1006,8 @@ function buildCopy(){
     ?`• Contemplação via sorteio — sem lance\n• Crédito integral recebido, saldo devedor inalterado`
     :`• Lance total: ${c.lt}% (${fmt(c.vLT)})\n• Lance embutido: ${c.le}% (${fmt(c.vEmb)})\n• Lance livre: ${c.ll}% (${fmt(c.vLiv)})`;
 
+  const preStr=c.mesesPre>0?`\n• Parcelas pré-contemplação: ${c.mesesPre} mês(es) × ${fmt(c.parcela)} = ${fmt(c.parcPre)}`:'';
+
   return `*📋 Oportunidade — Easy Consórcio*
 
 *Dados da cota*
@@ -1012,7 +1020,7 @@ function buildCopy(){
 
 *Estrutura de lance (${tipoLanceStr})*
 ${lanceDetalhe}
-• Entrada/compra da cota: ${fmt(c.entrada)}
+• Entrada/compra da cota: ${fmt(c.entrada)}${preStr}
 • Estratégia: ${modoStr}
 
 *Resultados*
